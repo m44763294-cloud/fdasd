@@ -88,10 +88,10 @@
 
   function money(amount, code) {
     const currency = (state.config?.currencies || []).find((c) => c.code === code);
-    const decimals = Math.min(Math.max(currency?.decimals ?? 2, 2), 6);
+    const decimals = Math.min(Math.max(currency?.decimals ?? 2, 0), 6);
     const number = Number(amount || 0);
     const text = number.toLocaleString(locale(), {
-      minimumFractionDigits: 2,
+      minimumFractionDigits: Math.min(decimals, 2),
       maximumFractionDigits: decimals,
     });
     return `${text} ${code}`;
@@ -408,7 +408,6 @@
         <section class="w-hero">
           <span class="w-badge">${icon("shield")} Безопасные сделки в Telegram · крипта и фиат</span>
           <h1>Сделки<br>без риска<em>Начните уже сейчас!</em></h1>
-          <p>Gumroad гарантирует безопасность сделки. Средства удерживаются платформой до передачи товара. Статус оплаты виден сразу, но доступ к выводу денег открывается только после выполнения заказа.</p>
           <button class="w-cta" data-action="start-deal">Начать сделку ${icon("arrow-right")}</button>
         </section>
 
@@ -840,7 +839,9 @@
     const fees = state.config?.fees || { crypto: 1.5, fiat: 2.5, min_usd: 0.3 };
     const percent = currency?.kind === "fiat" ? fees.fiat : fees.crypto;
     const rate = currency?.rate_usd || 1;
-    const fee = amount > 0 ? Math.max((amount * percent) / 100, fees.min_usd / rate) : 0;
+    const units = Math.pow(10, currency?.decimals ?? 2);
+    const ceilStep = (value) => Math.ceil(value * units - 1e-6) / units;
+    const fee = amount > 0 ? Math.max(ceilStep((amount * percent) / 100), ceilStep(fees.min_usd / rate)) : 0;
     const net = Math.max(amount - fee, 0);
 
     const feeNode = $("#sumFee");
@@ -852,7 +853,9 @@
     const hint = $("#currencyHint");
     if (hint && currency) {
       hint.textContent =
-        currency.kind === "fiat"
+        currency.code === "STARS"
+          ? `Звёзды · ${currency.network} · комиссия ${fees.fiat}%`
+          : currency.kind === "fiat"
           ? `Фиат · ${currency.network} · комиссия ${fees.fiat}%`
           : `Крипта · ${currency.network} · комиссия ${fees.crypto}% · ≈ ${usd(amount * rate)}`;
     }
@@ -1542,7 +1545,7 @@
         </div>
         <div class="field">
           <label>Адрес или реквизиты</label>
-          <input class="input" name="address" placeholder="${item.currency === "RUB" ? "Телефон СБП или карта" : "Адрес кошелька"}" required>
+          <input class="input" name="address" placeholder="${item.currency === "RUB" ? "Телефон СБП или карта" : item.currency === "STARS" ? "Telegram @username" : "Адрес кошелька"}" required>
         </div>`,
       onSubmit: async (data) => {
         await api("/wallet/withdraw", {

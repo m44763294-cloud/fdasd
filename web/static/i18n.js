@@ -92,10 +92,6 @@
     "Начните": "Start",
     "уже сейчас!": "right now!",
     "Начните уже сейчас!": "Start right now!",
-    "Gumroad гарантирует безопасность сделки. Средства удерживаются платформой до передачи товара.":
-      "Gumroad guarantees the security of the deal. Funds are held by the platform until the item is delivered.",
-    "Статус оплаты виден сразу, но доступ к выводу денег открывается только после выполнения заказа.":
-      "The payment status is visible immediately, but withdrawal becomes available only after the order is completed.",
     "Как это работает": "How it works",
     "комиссия в крипте": "crypto fee",
     "за создание сделки": "to create a deal",
@@ -316,8 +312,6 @@
     "0": "0",
     "24/7": "24/7",
     "Пропустить": "Skip",
-    "Gumroad гарантирует безопасность сделки. Средства удерживаются платформой до передачи товара. Статус оплаты виден сразу, но доступ к выводу денег открывается только после выполнения заказа.":
-      "Gumroad guarantees the security of the deal. Funds are held by the platform until the item is delivered. The payment status is visible immediately, but withdrawal becomes available only after the order is completed.",
 
     /* ----------------------------------------------------------- create */
     "Деньги под защитой Gumroad": "Money protected by Gumroad",

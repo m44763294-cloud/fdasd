@@ -23,6 +23,7 @@ CURRENCIES: dict[str, CurrencyInfo] = {
     "ETH": CurrencyInfo("ETH", "Ethereum", "Ethereum", "crypto", 6, "0.002", 3_100.0),
     "TON": CurrencyInfo("TON", "Toncoin", "TON", "crypto", 4, "1", 5.3),
     "USDC": CurrencyInfo("USDC", "USD Coin", "TRON · TRC-20", "crypto", 2, "1", 1.0),
+    "STARS": CurrencyInfo("STARS", "Telegram Stars", "Telegram Stars", "fiat", 0, "100", 0.013),
     "RUB": CurrencyInfo("RUB", "Российский рубль", "СБП / карта", "fiat", 2, "100", 0.0112),
     "UAH": CurrencyInfo("UAH", "Украинская гривна", "Карта / P2P", "fiat", 2, "50", 0.024),
     "KZT": CurrencyInfo("KZT", "Казахстанский тенге", "Карта / перевод", "fiat", 2, "600", 0.0019),

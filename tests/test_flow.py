@@ -77,7 +77,7 @@ def test_public_endpoints(client):
     config = client.get("/api/config").json()
     assert config["brand"] == "Gumroad"
     codes = {item["code"] for item in config["currencies"]}
-    assert {"USDT", "BTC", "ETH", "TON", "USDC", "RUB", "UAH", "KZT", "USD", "EUR"} <= codes
+    assert {"USDT", "BTC", "ETH", "TON", "USDC", "STARS", "RUB", "UAH", "KZT", "USD", "EUR"} <= codes
     stats = client.get("/api/stats").json()
     assert "volume_usd" in stats
 

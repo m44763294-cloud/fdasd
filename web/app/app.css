@@ -588,6 +588,7 @@ input, textarea, select { font: inherit; }
   cursor: pointer;
 }
 .w-cta .icon { width: 16px; height: 16px; }
+.w-hero .w-cta { margin-top: 8px; }
 
 .w-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 24px; }
 .w-stats > div {
