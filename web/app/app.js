@@ -74,17 +74,17 @@
   const usd = (value) =>
     Number(value || 0).toLocaleString(locale(), { maximumFractionDigits: 2 }) + " USD";
 
-  // Главный экран показывает баланс в рублях, курс берём из настроек сервиса.
-  const rubPerUsd = () => {
-    const rub = (state.config?.currencies || []).find((item) => item.code === "RUB");
-    const rate = Number(rub?.rate_usd) || 0.0112;
-    return rate > 0 ? 1 / rate : 1 / 0.0112;
-  };
-  const rub = (value) =>
-    (Number(value || 0) * rubPerUsd()).toLocaleString(locale(), { maximumFractionDigits: 2 }) + " RUB";
-
   const gram = (value) =>
     Number(value || 0).toLocaleString(locale(), { maximumFractionDigits: 2 }) + " GRAM";
+
+  // Баланс показываем в его собственной валюте; копейки/центы — только если они есть.
+  function balanceText(item) {
+    const currency = (state.config?.currencies || []).find((c) => c.code === item.currency);
+    const decimals = Math.min(Math.max(currency?.decimals ?? 2, 0), 6);
+    const number = Number(item.available || 0);
+    const max = Number.isInteger(number) ? 0 : decimals;
+    return `${number.toLocaleString(locale(), { minimumFractionDigits: 0, maximumFractionDigits: max })} ${item.currency}`;
+  }
 
   function money(amount, code) {
     const currency = (state.config?.currencies || []).find((c) => c.code === code);
@@ -460,6 +460,10 @@
     const me = state.me;
     const user = me?.user;
     const balances = me?.balances;
+    // Показываем реальные валюты кошелька: рубли только когда кошелёк пуст.
+    const balanceItems = (balances?.items || []).slice().sort((a, b) => (b.usd || 0) - (a.usd || 0));
+    const primaryBalance = balanceItems[0];
+    const otherBalances = balanceItems.slice(1);
     const active = state.deals.filter((deal) => ACTIVE_STATUSES.includes(deal.status));
     const completed = me?.stats?.completed || 0;
     const greeting = state.deals.length === 0 && completed === 0 ? "Приветствуем!" : "С возвращением";
@@ -481,7 +485,14 @@
         <div class="bc-top">
           <span>Баланс</span>
         </div>
-        <div class="bc-value">${rub(balances?.total_usd || 0)}</div>
+        <div class="bc-value">${primaryBalance ? balanceText(primaryBalance) : "0 ₽"}</div>
+        ${
+          otherBalances.length
+            ? `<div class="bc-more">${otherBalances
+                .map((item) => `<span class="bc-chip">${balanceText(item)}</span>`)
+                .join("")}</div>`
+            : ""
+        }
         <div class="bc-actions">
           <button class="btn btn-ghost btn-sm" data-nav="profile">${icon("wallet")} Вывести</button>
         </div>
