@@ -7,9 +7,16 @@
   const tg = window.Telegram?.WebApp;
 
   // Telegram рисует кнопку закрытия поверх контента — отступаем под неё.
+  const inTelegram = !!(
+    tg &&
+    (tg.initData || tg.initDataUnsafe?.user || (tg.platform && tg.platform !== "unknown"))
+  );
   const syncTopInset = () => {
-    const insets = tg?.contentSafeAreaInsets || tg?.safeAreaInsets || {};
-    const top = Math.max(Number(insets.top) || 0, tg ? 44 : 0);
+    const safe = tg?.safeAreaInset || {};
+    const content = tg?.contentSafeAreaInset || {};
+    const measured =
+      Math.max(Number(safe.top) || 0, 0) + Math.max(Number(content.top) || 0, 0);
+    const top = inTelegram ? Math.max(measured, 44) : measured;
     document.documentElement.style.setProperty(
       "--safe-top",
       `calc(${top}px + env(safe-area-inset-top, 0px))`
@@ -19,6 +26,33 @@
   tg?.onEvent?.("contentSafeAreaChanged", syncTopInset);
   tg?.onEvent?.("safeAreaChanged", syncTopInset);
   tg?.onEvent?.("viewportChanged", syncTopInset);
+
+  // Загрузочный экран как в маркете: логотип, прогресс и «нажми, чтобы пропустить».
+  (() => {
+    const el = document.getElementById("loader");
+    if (!el) return;
+    const bar = document.getElementById("loadBar");
+    const pct = document.getElementById("loadPct");
+    const start = performance.now();
+    let hidden = false;
+    const hide = () => {
+      if (hidden) return;
+      hidden = true;
+      el.classList.add("done");
+      setTimeout(() => el.remove(), 800);
+    };
+    const tick = (t) => {
+      const p = Math.min(1, (t - start) / 1500);
+      const eased = 1 - Math.pow(1 - p, 3);
+      if (bar) bar.style.width = (eased * 100).toFixed(1) + "%";
+      if (pct) pct.textContent = Math.round(eased * 100) + "%";
+      if (p < 1) requestAnimationFrame(tick);
+      else setTimeout(hide, 220);
+    };
+    requestAnimationFrame(tick);
+    el.addEventListener("click", hide);
+    setTimeout(hide, 3600);
+  })();
 
   const app = document.getElementById("app");
   const modalRoot = document.getElementById("modalRoot");

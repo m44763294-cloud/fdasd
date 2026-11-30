@@ -11,8 +11,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="app.css?v=27">
-  <link rel="stylesheet" href="gumroad.css?v=5">
+  <link rel="stylesheet" href="app.css?v=28">
+  <link rel="stylesheet" href="gumroad.css?v=6">
 </head>
 <body>
   <svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -50,6 +50,20 @@
     <span class="fx fx-3"></span>
   </div>
 
+  <div class="loader" id="loader" aria-hidden="true">
+    <div class="ld-grid"></div>
+    <div class="ld-center">
+      <div class="ld-mark"><img src="/market/assets/logo-g.png" alt="Gumroad"></div>
+      <div class="ld-name">Gumroad</div>
+      <div class="ld-tag">OTC ESCROW</div>
+    </div>
+    <div class="ld-foot">
+      <div class="ld-track"><i id="loadBar"></i></div>
+      <div class="ld-meta"><span id="loadPct">0%</span><span>GUMROAD</span></div>
+      <div class="ld-skip">нажми, чтобы пропустить</div>
+    </div>
+  </div>
+
   <div id="app" class="app">
     <div class="boot">
       <div class="boot-name">GUMROAD</div>
@@ -63,7 +77,7 @@
   <div id="toastRoot" class="toast-root" aria-live="polite"></div>
   <div id="modalRoot"></div>
 
-  <script src="/static/i18n.js?v=29"></script>
-  <script src="app.js?v=33"></script>
+  <script src="/static/i18n.js?v=31"></script>
+  <script src="app.js?v=34"></script>
 </body>
 </html>
