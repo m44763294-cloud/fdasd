@@ -265,6 +265,14 @@ Bothost подходит: один Docker-контейнер отдаёт FastAP
 
 Важно: на бот-хосте тоже нужен HTTPS, иначе Workers не сможет проксировать запросы. CORS в FastAPI уже разрешён для всех origin.
 
+### Cloudflare Pages + бот на Bothost
+
+То же самое можно сделать на Cloudflare Pages: Pages раздаёт `web/`, а
+`functions/api/[[path]].js` проксирует `/api/*` на `BOT_ORIGIN`. Подробная
+инструкция — [`deploy/pages/README.md`](deploy/pages/README.md). На бот-хосте
+достаточно указать `WEBAPP_URL` и `MARKET_URL` с доменом Pages; `PUBLIC_URL`
+можно оставить адресом бэкенда.
+
 ---
 
 ## Подключение к Telegram
