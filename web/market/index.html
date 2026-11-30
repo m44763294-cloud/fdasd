@@ -1065,8 +1065,17 @@ button{position:relative;overflow:hidden}
   .stage{min-height:100vh;min-height:100dvh}
 }
 
+/* market hero: brand line under the headline */
+.hero h1 em{
+  display:inline-flex;align-items:center;width:max-content;margin-top:8px;
+  padding:3px 10px 4px;border-radius:999px;font-style:normal;
+  font-size:12px;font-weight:800;line-height:1.1;letter-spacing:-.02em;color:#fff;
+  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14);
+}
+
 </style>
-<link rel="stylesheet" href="gumroad.css?v=13">
+<link rel="stylesheet" href="gumroad.css?v=14">
 </head>
 <body>
 
@@ -1180,7 +1189,7 @@ button{position:relative;overflow:hidden}
   </div>
 </div>
 
-<script src="/static/i18n.js?v=33"></script>
+<script src="/static/i18n.js?v=34"></script>
 <script src="market-data.js"></script>
 <script src="orders.js"></script>
 <script>
@@ -1612,7 +1621,7 @@ const storeView = () => {
   const hero = `
   <section class="hero">
     <div class="hero-copy">
-      <h1>Покупай<br><span>и продавай</span></h1>
+      <h1>Покупай<br><span>и продавай</span><br><em>на Gumroad</em></h1>
       <div class="hero-chips">
         <span>${num(META.total)} <em>лотов</em></span>
       </div>
@@ -1622,7 +1631,7 @@ const storeView = () => {
     </div>
   </section>
   <div class="sec-head">
-    <div><h2>Подарки</h2><p>Цены в GRAM · выдача сразу после оплаты</p></div>
+    <div><h2>Подарки</h2><p>Цены в GRAM · подарок появится в инвентаре после покупки</p></div>
     ${sortBtn()}
   </div>`;
   const feed = !state.query && !state.collection ? hero : '';

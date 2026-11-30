@@ -268,7 +268,7 @@ body::before {
 .ld-center {
   position: absolute;
   left: 50%;
-  top: calc(18px + var(--safe-top, 0px));
+  top: calc(54px + var(--safe-top, 0px));
   transform: translateX(-50%);
   width: max-content;
   max-width: calc(100% - 44px);

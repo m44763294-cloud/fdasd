@@ -32,6 +32,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.middleware.gzip import GZipMiddleware
 
 from .api import router
 from .config import settings
@@ -108,6 +109,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+app.add_middleware(GZipMiddleware, minimum_size=1024, compresslevel=6)
 
 
 def _public_url_from_request(request: Request) -> str:
@@ -137,7 +139,15 @@ async def security_headers(request: Request, call_next):
     response.headers["X-Frame-Options"] = "SAMEORIGIN"
     response.headers["Permissions-Policy"] = "geolocation=(), microphone=(), camera=()"
     path = request.url.path
-    if path.startswith(("/app", "/market", "/static", "/assets")) or path in {"/", "/health"}:
+    suffix = Path(path).suffix.lower()
+    if suffix in {".js", ".css", ".json", ".svg", ".webp", ".png", ".jpg", ".jpeg", ".gif", ".woff", ".woff2"}:
+        # Каталог подарков не меняется: пусть браузер держит картинки месяц.
+        if path.startswith("/market/assets/lots/"):
+            response.headers["Cache-Control"] = "public, max-age=2592000, immutable"
+        else:
+            response.headers["Cache-Control"] = "public, max-age=3600, stale-while-revalidate=86400"
+        response.headers["Vary"] = "Accept-Encoding"
+    elif path.startswith("/api") or path in {"/", "/health"} or path.endswith((".html", "/")):
         response.headers["Cache-Control"] = "no-store, must-revalidate"
     return response
 

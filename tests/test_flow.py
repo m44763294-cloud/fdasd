@@ -389,6 +389,12 @@ def test_web_routes(client):
     assert client.get("/market/market-data.js").status_code == 200
     assert client.get("/market/numbers.json").status_code == 200
 
+    # Каталог и картинки должны кешироваться, а HTML — нет.
+    assert "max-age" in client.get("/market/market-data.js").headers["cache-control"]
+    assert "no-store" in market.headers["cache-control"]
+    lot = client.get("/market/assets/lots/eternalrose-30870.webp")
+    assert "immutable" in lot.headers["cache-control"]
+
 
 def test_public_url_autodetection(monkeypatch):
     from app.config import settings

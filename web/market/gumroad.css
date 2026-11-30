@@ -874,7 +874,7 @@ body::after { display: none; }
 .ld-center {
   position: absolute;
   left: 50%;
-  top: 30px;
+  top: calc(64px + var(--tg-inset-top, 0px));
   transform: translateX(-50%);
   width: max-content;
   max-width: calc(100% - 44px);
@@ -961,3 +961,24 @@ body::after { display: none; }
 .order small { color: var(--dim); }
 .orders .order:last-child,
 .num-card:last-child { margin-bottom: 0; }
+
+/* ------------------------------------------------ unified banner background */
+/* market hero, rent/numbers header and event hero share one Gumroad card tint */
+.hero,
+.ev-hero,
+.num-head,
+.rent-head {
+  background:
+    radial-gradient(circle at 100% 0%, rgba(255, 144, 232, 0.18), transparent 55%),
+    radial-gradient(circle at 0% 120%, rgba(35, 160, 148, 0.1), transparent 60%),
+    var(--card);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  box-shadow: 0 26px 55px -26px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.hero::before,
+.ev-hero::before,
+.num-head::before { display: none; }
+.hero::after,
+.ev-hero::after {
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0.22));
+}
