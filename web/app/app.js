@@ -528,6 +528,7 @@
             : ""
         }
         <div class="bc-actions">
+          <button class="btn btn-primary btn-sm" data-action="topup">${icon("plus")} Пополнить баланс</button>
           <button class="btn btn-ghost btn-sm" data-nav="profile">${icon("wallet")} Вывести</button>
         </div>
       </section>
@@ -1606,6 +1607,72 @@
     });
   }
 
+  async function openTopup() {
+    let config = {};
+    try {
+      config = await api("/market/config");
+    } catch (_) {
+      /* работаем с дефолтами */
+    }
+    const asset = config.topup_asset || "TON";
+    const min = Number(config.min_topup) || 1;
+    const preset = Math.max(min, 25);
+    const enabled = config.crypto_enabled !== false;
+
+    await openSheet({
+      title: "Пополнить баланс",
+      text: `Оплата через @CryptoBot, зачисление в GRAM. Счёт в ${esc(asset)}, минимум ${min} GRAM.`,
+      submit: enabled ? "Оплатить" : "Недоступно",
+      fields: `
+        <div class="field">
+          <label>Сумма пополнения, GRAM</label>
+          <input class="input" name="amount" inputmode="decimal" value="${esc(preset)}" ${enabled ? "required" : "disabled"}>
+        </div>`,
+      onSubmit: async (data) => {
+        if (!enabled) throw new Error("Пополнение временно недоступно");
+        const amount = Number(String(data.amount || "").replace(",", "."));
+        if (!Number.isFinite(amount) || amount < min) {
+          throw new Error(`Минимальное пополнение — ${min} GRAM`);
+        }
+        const invoice = await api("/market/topup", { method: "POST", body: { amount } });
+        const url = invoice.payUrl || invoice.miniAppUrl || "";
+        if (!url) throw new Error("Не удалось открыть счёт");
+        try {
+          if (tg?.openTelegramLink) tg.openTelegramLink(url);
+          else if (tg?.openLink) tg.openLink(url);
+          else window.open(url, "_blank", "noopener");
+        } catch (_) {
+          window.open(url, "_blank", "noopener");
+        }
+        toast("Счёт открыт в CryptoBot");
+        haptic("light");
+        watchTopup();
+        return true;
+      },
+    });
+  }
+
+  function watchTopup() {
+    const before = state.me?.balances?.total_usd || 0;
+    let tries = 0;
+    const tick = async () => {
+      tries += 1;
+      try {
+        await reloadMe();
+        if ((state.me?.balances?.total_usd || 0) > before) {
+          toast("Баланс пополнен");
+          haptic("success");
+          renderRoute();
+          return;
+        }
+      } catch (_) {
+        /* ждём подтверждения платежа */
+      }
+      if (tries < 40) setTimeout(tick, 3000);
+    };
+    setTimeout(tick, 2500);
+  }
+
   /* ------------------------------------------------------------------ actions */
 
   async function handleAction(action, element) {
@@ -1663,6 +1730,9 @@
         if (deal) shareLink(deal);
         return;
       }
+
+      case "topup":
+        return openTopup();
 
       case "withdraw": {
         const currency = element.dataset.currency;

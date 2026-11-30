@@ -162,7 +162,7 @@ def welcome_menu(lang: str = "ru") -> InlineKeyboardMarkup:
         ),
     )
     builder.row(
-        InlineKeyboardButton(text="🌅 " + tr("Сменить язык", lang), callback_data="lang"),
+        InlineKeyboardButton(text="🌐 " + tr("Сменить язык", lang), callback_data="lang"),
     )
     return blue(builder.as_markup())
 
@@ -177,7 +177,6 @@ def main_menu(lang: str = "ru") -> InlineKeyboardMarkup:
         InlineKeyboardButton(
             text="🚀 " + tr("Создать сделку", lang), web_app=WebAppInfo(url=webapp_url("tab=create", lang))
         ),
-        InlineKeyboardButton(text="🪙 " + tr("Баланс", lang), callback_data="balance"),
     )
     builder.row(
         InlineKeyboardButton(text="🌅 " + tr("Маркет подарков", lang), web_app=WebAppInfo(url=market_url(lang))),
@@ -186,18 +185,13 @@ def main_menu(lang: str = "ru") -> InlineKeyboardMarkup:
         InlineKeyboardButton(text="⚙️ " + tr("Войти по коду", lang), callback_data="enter_code"),
         InlineKeyboardButton(text="⭐️ " + tr("Как это работает", lang), callback_data="how"),
     )
-    builder.row(InlineKeyboardButton(text="🌅 " + tr("Язык", lang), callback_data="lang"))
+    builder.row(InlineKeyboardButton(text="🌐 " + tr("Язык", lang), callback_data="lang"))
     return blue(builder.as_markup())
 
 
 def fallback_menu(lang: str = "ru") -> InlineKeyboardMarkup:
-    """Меню для неизвестной команды: дефолтные кнопки + баланс."""
-    markup = welcome_menu(lang)
-    markup.inline_keyboard.insert(
-        2,
-        [InlineKeyboardButton(text="🪙 " + tr("Баланс", lang), callback_data="balance")],
-    )
-    return blue(markup)
+    """Меню для неизвестной команды: дефолтные кнопки."""
+    return welcome_menu(lang)
 
 
 def language_menu(lang: str = "ru") -> InlineKeyboardMarkup:
