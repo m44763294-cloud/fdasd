@@ -152,7 +152,7 @@ def welcome_menu(lang: str = "ru") -> InlineKeyboardMarkup:
     builder = InlineKeyboardBuilder()
     builder.row(
         InlineKeyboardButton(
-            text="🛒 " + tr("Открыть маркетплейс", lang), web_app=WebAppInfo(url=market_url(lang))
+            text="🌅 " + tr("Открыть маркетплейс", lang), web_app=WebAppInfo(url=market_url(lang))
         )
     )
     builder.row(
@@ -180,7 +180,7 @@ def main_menu(lang: str = "ru") -> InlineKeyboardMarkup:
         InlineKeyboardButton(text="💼 " + tr("Баланс", lang), callback_data="balance"),
     )
     builder.row(
-        InlineKeyboardButton(text="🛒 " + tr("Маркет подарков", lang), web_app=WebAppInfo(url=market_url(lang))),
+        InlineKeyboardButton(text="🌅 " + tr("Маркет подарков", lang), web_app=WebAppInfo(url=market_url(lang))),
     )
     builder.row(
         InlineKeyboardButton(text="🔓 " + tr("Войти по коду", lang), callback_data="enter_code"),
@@ -386,7 +386,7 @@ async def cmd_market(message: Message) -> None:
     lang = await lang_of(message.from_user.id)
     builder = InlineKeyboardBuilder()
     builder.row(
-        InlineKeyboardButton(text="🛒 " + tr("Открыть маркет", lang), web_app=WebAppInfo(url=market_url(lang)))
+        InlineKeyboardButton(text="🌅 " + tr("Открыть маркет", lang), web_app=WebAppInfo(url=market_url(lang)))
     )
     await message.answer(
         T(
