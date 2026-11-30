@@ -152,7 +152,7 @@ def welcome_menu(lang: str = "ru") -> InlineKeyboardMarkup:
     builder = InlineKeyboardBuilder()
     builder.row(
         InlineKeyboardButton(
-            text="🛒 " + tr("Открыть маркетплейс", lang), web_app=WebAppInfo(url=market_url(lang))
+            text="🏴‍☠️ " + tr("Открыть маркетплейс", lang), web_app=WebAppInfo(url=market_url(lang))
         )
     )
     builder.row(
@@ -162,7 +162,7 @@ def welcome_menu(lang: str = "ru") -> InlineKeyboardMarkup:
         ),
     )
     builder.row(
-        InlineKeyboardButton(text="🔤 " + tr("Сменить язык", lang), callback_data="lang"),
+        InlineKeyboardButton(text="🌅 " + tr("Сменить язык", lang), callback_data="lang"),
     )
     return blue(builder.as_markup())
 
@@ -180,13 +180,13 @@ def main_menu(lang: str = "ru") -> InlineKeyboardMarkup:
         InlineKeyboardButton(text="💼 " + tr("Баланс", lang), callback_data="balance"),
     )
     builder.row(
-        InlineKeyboardButton(text="🎁 " + tr("Маркет подарков", lang), web_app=WebAppInfo(url=market_url(lang))),
+        InlineKeyboardButton(text="🏴‍☠️ " + tr("Маркет подарков", lang), web_app=WebAppInfo(url=market_url(lang))),
     )
     builder.row(
         InlineKeyboardButton(text="🔓 " + tr("Войти по коду", lang), callback_data="enter_code"),
         InlineKeyboardButton(text="❔ " + tr("Как это работает", lang), callback_data="how"),
     )
-    builder.row(InlineKeyboardButton(text="🔤 " + tr("Язык", lang), callback_data="lang"))
+    builder.row(InlineKeyboardButton(text="🌅 " + tr("Язык", lang), callback_data="lang"))
     return blue(builder.as_markup())
 
 
@@ -386,7 +386,7 @@ async def cmd_market(message: Message) -> None:
     lang = await lang_of(message.from_user.id)
     builder = InlineKeyboardBuilder()
     builder.row(
-        InlineKeyboardButton(text="🎁 " + tr("Открыть маркет", lang), web_app=WebAppInfo(url=market_url(lang)))
+        InlineKeyboardButton(text="🏴‍☠️ " + tr("Открыть маркет", lang), web_app=WebAppInfo(url=market_url(lang)))
     )
     await message.answer(
         T(
@@ -986,7 +986,7 @@ async def cmd_market_payouts(message: Message) -> None:
         )
         builder.row(
             InlineKeyboardButton(text="✅ Выплачено", callback_data=f"mkt:pay:{item['id']}"),
-            InlineKeyboardButton(text="↩️ Отклонить", callback_data=f"mkt:rej:{item['id']}"),
+            InlineKeyboardButton(text="🚫 Отклонить", callback_data=f"mkt:rej:{item['id']}"),
         )
     await message.answer("".join(lines), reply_markup=blue(builder.as_markup()))
 
@@ -1218,7 +1218,7 @@ async def cmd_disputes(message: Message) -> None:
         builder.row(InlineKeyboardButton(text="📁 " + tr("Открыть", lang), web_app=WebAppInfo(url=with_lang(deal["webapp_url"], lang))))
         builder.row(
             InlineKeyboardButton(text="✅ " + tr("Выплатить продавцу", lang), callback_data=f"arb:release:{deal['code']}"),
-            InlineKeyboardButton(text="↩️ " + tr("Вернуть покупателю", lang), callback_data=f"arb:refund:{deal['code']}"),
+            InlineKeyboardButton(text="📥 " + tr("Вернуть покупателю", lang), callback_data=f"arb:refund:{deal['code']}"),
         )
         await message.answer(
             f"<b>{html.escape(deal['title'])}</b>\n"
