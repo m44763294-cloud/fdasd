@@ -88,6 +88,8 @@ EMOJI_IDS: dict[str, str] = {
     "🔩": "5260249805522744465",
     "🥷": "5386534612962915793",
     "📱": "5246734896356936944",
+    # Свой премиум-пак со стрелкой «Назад» (t.me/addemoji/gumroad_back_by_GumroadCoinApp).
+    "⬅️": "5794196639363113985",
     # Флаги — из набора Flags Emoji (https://t.me/addemoji/flagsemoji),
     # в Translucent Pack их нет.
     "🇷🇺": "5398017006165305287",

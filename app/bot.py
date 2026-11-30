@@ -190,11 +190,21 @@ def main_menu(lang: str = "ru") -> InlineKeyboardMarkup:
     return blue(builder.as_markup())
 
 
+def fallback_menu(lang: str = "ru") -> InlineKeyboardMarkup:
+    """Меню для неизвестной команды: дефолтные кнопки + баланс."""
+    markup = welcome_menu(lang)
+    markup.inline_keyboard.insert(
+        2,
+        [InlineKeyboardButton(text="🪙 " + tr("Баланс", lang), callback_data="balance")],
+    )
+    return blue(markup)
+
+
 def language_menu(lang: str = "ru") -> InlineKeyboardMarkup:
     builder = InlineKeyboardBuilder()
     builder.row(InlineKeyboardButton(text="🇷🇺 Русский", callback_data="lang:ru"))
     builder.row(InlineKeyboardButton(text="🇬🇧 English", callback_data="lang:en"))
-    builder.row(InlineKeyboardButton(text=T(lang, "⬅️ Назад", "⬅️ Back"), callback_data="menu"))
+    builder.row(InlineKeyboardButton(text=T(lang, "⬅️ Назад", "⬅️ Back"), callback_data="menu", style="danger"))
     return blue(builder.as_markup())
 
 
@@ -451,7 +461,7 @@ def balance_menu(lang: str = "ru") -> InlineKeyboardMarkup:
             text="📱 " + tr("Открыть приложение", lang), web_app=WebAppInfo(url=webapp_url(lang=lang))
         ),
     )
-    builder.row(InlineKeyboardButton(text=T(lang, "⬅️ Назад", "⬅️ Back"), callback_data="menu"))
+    builder.row(InlineKeyboardButton(text=T(lang, "⬅️ Назад", "⬅️ Back"), callback_data="menu", style="danger"))
     return blue(builder.as_markup())
 
 
@@ -1259,7 +1269,7 @@ async def cb_arbitrate(callback: CallbackQuery) -> None:
 async def fallback(message: Message, state: FSMContext) -> None:
     lang = await lang_of(message.from_user.id)
     await state.clear()
-    await message.answer(tr("Не понял команду. Вот меню:", lang), reply_markup=main_menu(lang))
+    await message.answer(tr("Не понял команду. Вот меню:", lang), reply_markup=fallback_menu(lang))
 
 
 async def clear_command_menu(bot: Bot) -> None:
