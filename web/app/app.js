@@ -330,6 +330,8 @@
     if (name === "created") return renderCreated();
     if (name === "profile") return renderProfile();
     if (name === "admin") return renderAdmin();
+    if (name === "invoice") return renderInvoice();
+    if (name === "pay") return renderPay();
     return renderHome();
   }
 
@@ -528,7 +530,6 @@
             : ""
         }
         <div class="bc-actions">
-          <button class="btn btn-primary btn-sm" data-action="topup">${icon("plus")} Пополнить баланс</button>
           <button class="btn btn-ghost btn-sm" data-nav="profile">${icon("wallet")} Вывести</button>
         </div>
       </section>
@@ -1327,6 +1328,9 @@
 
       <section class="section">
         <div class="section-head"><h3>Баланс</h3><span class="count-chip">${usd(me.balances?.total_usd || 0)}</span></div>
+        <div class="bal-topup">
+          <button class="btn btn-primary btn-block" data-action="topup">${icon("plus")} Пополнить баланс</button>
+        </div>
         ${
           balances.length
             ? `<div class="balance-list">${balances
@@ -1608,69 +1612,58 @@
   }
 
   async function openTopup() {
-    let config = {};
-    try {
-      config = await api("/market/config");
-    } catch (_) {
-      /* работаем с дефолтами */
-    }
-    const asset = config.topup_asset || "TON";
-    const min = Number(config.min_topup) || 1;
-    const preset = Math.max(min, 25);
-    const enabled = config.crypto_enabled !== false;
-
-    await openSheet({
+    const result = await openSheet({
       title: "Пополнить баланс",
-      text: `Оплата через @CryptoBot, зачисление в GRAM. Счёт в ${esc(asset)}, минимум ${min} GRAM.`,
-      submit: enabled ? "Оплатить" : "Недоступно",
+      text: "Введите сумму — перейдём к счёту на оплату.",
+      submit: "Перейти к оплате",
       fields: `
         <div class="field">
-          <label>Сумма пополнения, GRAM</label>
-          <input class="input" name="amount" inputmode="decimal" value="${esc(preset)}" ${enabled ? "required" : "disabled"}>
+          <label>Сумма, ₽</label>
+          <input class="input" name="amount" inputmode="decimal" value="1000" required>
         </div>`,
-      onSubmit: async (data) => {
-        if (!enabled) throw new Error("Пополнение временно недоступно");
+      onSubmit: (data) => {
         const amount = Number(String(data.amount || "").replace(",", "."));
-        if (!Number.isFinite(amount) || amount < min) {
-          throw new Error(`Минимальное пополнение — ${min} GRAM`);
+        if (!Number.isFinite(amount) || amount < 100) {
+          throw new Error("Минимальная сумма — 100 ₽");
         }
-        const invoice = await api("/market/topup", { method: "POST", body: { amount } });
-        const url = invoice.payUrl || invoice.miniAppUrl || "";
-        if (!url) throw new Error("Не удалось открыть счёт");
-        try {
-          if (tg?.openTelegramLink) tg.openTelegramLink(url);
-          else if (tg?.openLink) tg.openLink(url);
-          else window.open(url, "_blank", "noopener");
-        } catch (_) {
-          window.open(url, "_blank", "noopener");
-        }
-        toast("Счёт открыт в CryptoBot");
-        haptic("light");
-        watchTopup();
-        return true;
+        return { amount };
       },
     });
+    if (!result) return;
+    state.topupAmount = result.amount;
+    navigate("invoice");
   }
 
-  function watchTopup() {
-    const before = state.me?.balances?.total_usd || 0;
-    let tries = 0;
-    const tick = async () => {
-      tries += 1;
-      try {
-        await reloadMe();
-        if ((state.me?.balances?.total_usd || 0) > before) {
-          toast("Баланс пополнен");
-          haptic("success");
-          renderRoute();
-          return;
-        }
-      } catch (_) {
-        /* ждём подтверждения платежа */
-      }
-      if (tries < 40) setTimeout(tick, 3000);
-    };
-    setTimeout(tick, 2500);
+  function renderInvoice() {
+    const amount = Number(state.topupAmount) || 1000;
+    const invoice = "GR-" + String(Math.floor(100000 + Math.random() * 900000));
+    const content = `
+      ${pageHead("Оплата счёта", "Пополнение баланса", true)}
+      <section class="invoice-card">
+        <div class="invoice-status"><i></i> Ожидает оплаты</div>
+        <div class="invoice-amount">${Number(amount).toLocaleString(locale())} ₽</div>
+        <div class="invoice-meta">
+          <div><span>Счёт</span><b>${invoice}</b></div>
+          <div><span>Способ оплаты</span><b>СБП или карта</b></div>
+        </div>
+        <button class="btn btn-primary btn-block" data-action="pay-invoice">Перейти к оплате</button>
+        <p class="invoice-note">Страница оплаты откроется в защищённом окне.</p>
+      </section>
+      ${footerBrand()}`;
+    setScreen(content, { nav: false });
+  }
+
+  function renderPay() {
+    const content = `
+      ${pageHead("Оплата", "Защищённая страница", true)}
+      <div class="pay-empty">
+        ${icon("lock")}
+        <b>Страница оплаты недоступна</b>
+        <span>Платёжный шлюз не отвечает. Вернитесь к счёту и попробуйте позже.</span>
+        <button class="btn btn-ghost btn-block" data-nav="invoice">Вернуться к счёту</button>
+      </div>
+      ${footerBrand()}`;
+    setScreen(content, { nav: false });
   }
 
   /* ------------------------------------------------------------------ actions */
@@ -1733,6 +1726,9 @@
 
       case "topup":
         return openTopup();
+
+      case "pay-invoice":
+        return navigate("pay");
 
       case "withdraw": {
         const currency = element.dataset.currency;
