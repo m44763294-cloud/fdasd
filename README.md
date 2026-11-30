@@ -258,9 +258,11 @@ Bothost подходит: один Docker-контейнер отдаёт FastAP
 1. Cloudflare Dashboard → **Workers & Pages** → **Create** → **Workers** →
    **Connect to Git** (Workers Builds).
 2. Выберите репозиторий и укажите:
-   - **Root directory**: `deploy/workers`
+   - **Root directory**: оставить пустым (корень репозитория)
    - **Build command**: `npm install`
-   - **Deploy command**: `npm run deploy` (или `npx wrangler deploy`)
+   - **Deploy command**: `npm run deploy`
+   В корне уже лежат `package.json` и `wrangler.toml`; скрипт берётся из
+   `deploy/workers/worker/index.js`, статика — из `web/`.
 3. После первого деплоя откройте Worker → **Settings → Variables and Secrets**
    и добавьте `BOT_ORIGIN` = `https://<хост-бота>` (без завершающего `/`).
    Теперь переменная добавится, потому что у Worker есть скрипт.

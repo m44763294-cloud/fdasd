@@ -1,0 +1,13 @@
+# Cloudflare Workers deploy from the repository root.
+# The actual handler lives in deploy/workers/worker/index.js; static files in web/.
+name = "hdfhdfb"
+main = "deploy/workers/worker/index.js"
+compatibility_date = "2026-11-26"
+
+[assets]
+directory = "web"
+binding = "ASSETS"
+
+# BOT_ORIGIN is set in the Cloudflare dashboard:
+# Workers & Pages -> hdfhdfb -> Settings -> Variables and Secrets.
+# Value: HTTPS address of the Python bot + FastAPI host (no trailing slash).

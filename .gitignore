@@ -13,3 +13,4 @@ venv/
 .DS_Store
 *.log
 NUL
+node_modules/
