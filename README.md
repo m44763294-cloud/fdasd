@@ -248,20 +248,37 @@ Bothost подходит: один Docker-контейнер отдаёт FastAP
 
 ### Раздельный деплой: Workers + отдельный хост для бота
 
-Можно держать статику на Cloudflare Workers, а FastAPI с ботом — на другом хосте:
+Можно держать статику на Cloudflare Workers, а FastAPI с ботом — на другом хосте.
 
-1. В Cloudflare Dashboard откройте Worker `hdfhdfb` → Settings → Variables and Secrets → добавьте переменную `BOT_ORIGIN` = `https://<хост-бота>` (без завершающего `/`).
-2. Подключите GitHub-репозиторий через Workers Builds. Root directory: `kustos/deploy/workers`, deploy command: `npx wrangler deploy`. Workers раздаёт `web/` и проксирует `/api/*` и `/health` на бот-хост. Адрес будет `https://hdfhdfb.m44763294.workers.dev`.
-3. На бот-хосте в `.env` укажите публичные адреса Worker:
+**Важно:** Worker должен содержать скрипт. Если в Dashboard создан Worker
+только со статикой, Cloudflare не даст добавить переменные и не сможет
+проксировать API. Нужен деплой из `deploy/workers`, где уже лежат
+`worker/index.js`, `wrangler.toml` и `package.json`.
+
+1. Cloudflare Dashboard → **Workers & Pages** → **Create** → **Workers** →
+   **Connect to Git** (Workers Builds).
+2. Выберите репозиторий и укажите:
+   - **Root directory**: `deploy/workers`
+   - **Build command**: `npm install`
+   - **Deploy command**: `npm run deploy` (или `npx wrangler deploy`)
+3. После первого деплоя откройте Worker → **Settings → Variables and Secrets**
+   и добавьте `BOT_ORIGIN` = `https://<хост-бота>` (без завершающего `/`).
+   Теперь переменная добавится, потому что у Worker есть скрипт.
+4. Передеплойте Worker. Адрес будет `https://<имя>.workers.dev`.
+   Проверьте `https://<имя>.workers.dev/api/health` — должно вернуться
+   `{"ok":true}`.
+5. На бот-хосте в `.env` укажите публичные адреса Worker:
    ```env
-   PUBLIC_URL=https://hdfhdfb.m44763294.workers.dev
-   WEBAPP_URL=https://hdfhdfb.m44763294.workers.dev/app/
-   MARKET_URL=https://hdfhdfb.m44763294.workers.dev/market/
+   PUBLIC_URL=https://<имя>.workers.dev
+   WEBAPP_URL=https://<имя>.workers.dev/app/
+   MARKET_URL=https://<имя>.workers.dev/market/
    HOST=0.0.0.0
    DEV_MODE=0
    ```
    `BOT_TOKEN`, `ADMIN_IDS`, база и платежи остаются на бот-хосте.
-4. Menu Button бот поставит сам на `WEBAPP_URL`. Mini App и маркет будут открываться с домена Workers, а все `/api/*`-запросы незаметно уходить на бот-хост.
+6. Menu Button бот поставит сам на `WEBAPP_URL`. Mini App и маркет будут
+   открываться с домена Workers, а все `/api/*`-запросы незаметно уходить на
+   бот-хост.
 
 Важно: на бот-хосте тоже нужен HTTPS, иначе Workers не сможет проксировать запросы. CORS в FastAPI уже разрешён для всех origin.
 
