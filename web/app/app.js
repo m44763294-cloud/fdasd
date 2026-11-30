@@ -89,9 +89,332 @@
     adminRecent: [],
     timer: null,
     busy: false,
+    offline: false,
+    offlineDeals: null,
   };
 
   let renderSeq = 0;
+
+  /* -------------------------------------------------------------- offline */
+
+  // Если API недоступен (например, статика на Cloudflare, а Python-бэкенд
+  // ещё не поднят), приложение продолжает работать на встроенных данных:
+  // сделки создаются и проходят по шагам локально, без сервера.
+
+  const OFFLINE_KEY = "gumroad_offline_deals_v1";
+  const OFFLINE_FEES = { crypto: 1.5, fiat: 2.5, min_usd: 0.3 };
+
+  const DEMO_CURRENCIES = [
+    { code: "USDT", name: "Tether USD", network: "TRON · TRC-20", kind: "crypto", decimals: 2, min_amount: "1", rate_usd: 1 },
+    { code: "RUB", name: "Российский рубль", network: "СБП / карта", kind: "fiat", decimals: 2, min_amount: "100", rate_usd: 0.0112 },
+    { code: "STARS", name: "Telegram Stars", network: "Telegram Stars", kind: "fiat", decimals: 0, min_amount: "100", rate_usd: 0.013 },
+    { code: "GRAM", name: "Gram", network: "GRAM", kind: "crypto", decimals: 2, min_amount: "1", rate_usd: 1 },
+    { code: "BYN", name: "Белорусский рубль", network: "Карта / ЕРИП", kind: "fiat", decimals: 2, min_amount: "5", rate_usd: 0.31 },
+    { code: "UAH", name: "Украинская гривна", network: "Карта / P2P", kind: "fiat", decimals: 2, min_amount: "50", rate_usd: 0.024 },
+    { code: "KZT", name: "Казахстанский тенге", network: "Карта / перевод", kind: "fiat", decimals: 2, min_amount: "600", rate_usd: 0.0019 },
+  ];
+
+  const DEMO_CATEGORIES = [
+    { key: "digital", label: "Цифровые товары" },
+    { key: "accounts", label: "Аккаунты и доступы" },
+    { key: "services", label: "Услуги" },
+    { key: "other", label: "Другое" },
+  ];
+
+  const DEMO_STATUS = {
+    waiting_buyer: ["Ожидает покупателя", "neutral"],
+    waiting_payment: ["Ожидает оплаты", "amber"],
+    funded: ["Средства под защитой", "blue"],
+    delivered: ["Товар передан", "violet"],
+    completed: ["Завершена", "green"],
+    disputed: ["Спор", "red"],
+    cancelled: ["Отменена", "neutral"],
+    refunded: ["Возврат средств", "amber"],
+  };
+
+  const DEMO_HINTS = {
+    waiting_buyer: "Отправьте ссылку второй стороне, чтобы она присоединилась.",
+    waiting_payment: "Покупатель оплачивает счёт — деньги попадут под защиту.",
+    funded: "Продавец передаёт товар и отмечает передачу.",
+    delivered: "Покупатель проверяет товар и подтверждает сделку.",
+    completed: "Сделка завершена, продавец получил выплату.",
+    disputed: "Спор на рассмотрении арбитра.",
+    cancelled: "Сделка отменена без движения средств.",
+    refunded: "Средства возвращены покупателю.",
+  };
+
+  function offlineConfig() {
+    return {
+      brand: "Gumroad",
+      tagline: "Сделки под защитой",
+      bot_username: "GumroadCoinApp",
+      bot_link: "https://t.me/GumroadCoinApp",
+      support: "GumroadCoinApp",
+      languages: [{ code: "ru", label: "RU" }, { code: "en", label: "EN" }],
+      currencies: DEMO_CURRENCIES,
+      categories: DEMO_CATEGORIES,
+      fees: OFFLINE_FEES,
+      payment_provider: "demo",
+      gram_receive_address: "",
+      gram_receive_comment: "",
+    };
+  }
+
+  function offlineUser() {
+    const u = tg?.initDataUnsafe?.user;
+    if (u) {
+      const name = [u.first_name, u.last_name].filter(Boolean).join(" ").trim();
+      return {
+        id: String(u.id),
+        name: name || u.username || "Пользователь",
+        username: u.username || "",
+        photo_url: u.photo_url || "",
+      };
+    }
+    return { id: "0", name: "Гость", username: "", photo_url: "" };
+  }
+
+  function offlineLoad() {
+    try {
+      const raw = localStorage.getItem(OFFLINE_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function offlineSave() {
+    try {
+      localStorage.setItem(OFFLINE_KEY, JSON.stringify(state.offlineDeals || []));
+    } catch (_) {
+      /* приватный режим — данные останутся только в памяти */
+    }
+  }
+
+  function offlineEnsure() {
+    if (!Array.isArray(state.offlineDeals)) state.offlineDeals = offlineLoad();
+    if (!state.config) state.config = offlineConfig();
+  }
+
+  function offlineMe() {
+    offlineEnsure();
+    const deals = state.offlineDeals;
+    const completed = deals.filter((deal) => deal.status === "completed");
+    const volume = completed.reduce((sum, deal) => {
+      const info = DEMO_CURRENCIES.find((c) => c.code === deal.currency);
+      return sum + Number(deal.amount || 0) * (info?.rate_usd || 1);
+    }, 0);
+    return {
+      user: offlineUser(),
+      created_at: new Date().toISOString(),
+      stats: {
+        deals: deals.length,
+        completed: completed.length,
+        disputed: deals.filter((deal) => deal.status === "disputed").length,
+        volume_usd: Number(volume.toFixed(2)),
+      },
+      balances: { items: [], total_usd: 0 },
+      is_admin: false,
+      gram: 0,
+      gram_pending: 0,
+    };
+  }
+
+  function offlineActions(deal) {
+    const actions = [];
+    if (deal.status === "waiting_buyer") {
+      actions.push({ key: "join", label: "Присоединиться", style: "primary" });
+      actions.push({ key: "cancel", label: "Отменить сделку", style: "ghost" });
+    } else if (deal.status === "waiting_payment") {
+      actions.push({ key: "pay", label: "Оплатить сделку", style: "primary" });
+      actions.push({ key: "cancel", label: "Отменить сделку", style: "ghost" });
+    } else if (deal.status === "funded") {
+      actions.push({ key: "deliver", label: "Товар передан", style: "primary" });
+      actions.push({ key: "dispute", label: "Открыть спор", style: "danger-ghost" });
+    } else if (deal.status === "delivered") {
+      actions.push({ key: "confirm", label: "Подтвердить получение", style: "success" });
+      actions.push({ key: "dispute", label: "Открыть спор", style: "danger-ghost" });
+    } else if (deal.status === "disputed") {
+      actions.push({ key: "resolve_release", label: "Выплатить продавцу", style: "success" });
+      actions.push({ key: "resolve_refund", label: "Вернуть покупателю", style: "danger" });
+    }
+    return actions;
+  }
+
+  function offlinePublic(raw) {
+    const info = DEMO_CURRENCIES.find((c) => c.code === raw.currency);
+    const rate = info?.rate_usd || 1;
+    const [statusLabel, statusTone] = DEMO_STATUS[raw.status] || [raw.status, "neutral"];
+    const category = DEMO_CATEGORIES.find((c) => c.key === raw.category);
+    const role = raw.creator_role === "buyer" ? "buyer" : "seller";
+    const user = offlineUser();
+    const seller = raw.seller || (role === "seller" ? user : { id: "demo-seller", name: "Продавец", username: "", photo_url: "" });
+    const buyer = raw.buyer || (role === "buyer" ? user : null);
+    return {
+      ...raw,
+      category_label: category?.label || "Другое",
+      status_label: statusLabel,
+      status_tone: statusTone,
+      amount_usd: Number((Number(raw.amount || 0) * rate).toFixed(2)),
+      fee_usd: Number((Number(raw.fee_amount || 0) * rate).toFixed(2)),
+      seller,
+      buyer,
+      role,
+      is_admin: false,
+      invite_link: `https://t.me/${offlineConfig().bot_username}?start=deal_${raw.code}`,
+      invite_role: role === "seller" ? "buyer" : "seller",
+      payment: null,
+      deadline_at: null,
+      paid_at: raw.paid_at || null,
+      delivered_at: raw.delivered_at || null,
+      completed_at: raw.completed_at || null,
+      dispute_reason: raw.dispute_reason || null,
+      resolution: raw.resolution || null,
+      events: raw.events || [],
+      actions: offlineActions(raw),
+      next_step: DEMO_HINTS[raw.status] || "",
+      webapp_url: `${location.origin}/app/?deal=${encodeURIComponent(raw.code)}`,
+    };
+  }
+
+  function offlineCode() {
+    const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    let code = "";
+    for (let index = 0; index < 6; index += 1) {
+      code += alphabet[Math.floor(Math.random() * alphabet.length)];
+    }
+    return `KST-${code}`;
+  }
+
+  function offlineEvent(raw, kind, text) {
+    raw.events = raw.events || [];
+    raw.events.push({
+      kind,
+      text,
+      actor: offlineUser().name,
+      created_at: new Date().toISOString(),
+    });
+  }
+
+  function offlineCreate(body) {
+    const amount = Number(String(body.amount || "0").replace(",", ".")) || 0;
+    const currency = String(body.currency || "RUB").toUpperCase();
+    const info = DEMO_CURRENCIES.find((c) => c.code === currency) || DEMO_CURRENCIES[1];
+    const percent = info.kind === "fiat" ? OFFLINE_FEES.fiat : OFFLINE_FEES.crypto;
+    const minFee = OFFLINE_FEES.min_usd / (info.rate_usd || 1);
+    const fee = Math.max((amount * percent) / 100, minFee);
+    const decimals = Math.min(Math.max(info.decimals, 0), 6);
+    const round = (value) => Number(value.toFixed(decimals));
+    const now = new Date().toISOString();
+    const raw = {
+      code: offlineCode(),
+      title: String(body.title || ""),
+      description: String(body.description || ""),
+      terms: String(body.terms || ""),
+      category: String(body.category || "other"),
+      amount: String(round(amount)),
+      currency,
+      creator_role: body.creator_role === "buyer" ? "buyer" : "seller",
+      status: "waiting_buyer",
+      fee_percent: percent,
+      fee_amount: String(round(fee)),
+      net_amount: String(round(Math.max(amount - fee, 0))),
+      created_at: now,
+      updated_at: now,
+      events: [],
+    };
+    if (raw.creator_role === "buyer") raw.buyer = offlineUser();
+    offlineEvent(raw, "created", "Сделка создана");
+    state.offlineDeals.unshift(raw);
+    offlineSave();
+    return offlinePublic(raw);
+  }
+
+  function offlineAdvance(code, action, body) {
+    offlineEnsure();
+    const raw = state.offlineDeals.find((deal) => deal.code === code);
+    if (!raw) {
+      const error = new Error("Сделка не найдена");
+      error.status = 404;
+      throw error;
+    }
+    const now = new Date().toISOString();
+    if (action === "join") {
+      raw.buyer = offlineUser();
+      raw.status = "waiting_payment";
+      offlineEvent(raw, "joined", "Вторая сторона присоединилась к сделке");
+    } else if (action === "pay" || action === "pay-balance") {
+      raw.status = "funded";
+      raw.paid_at = now;
+      offlineEvent(raw, "funded", "Деньги под защитой Gumroad");
+    } else if (action === "deliver") {
+      raw.status = "delivered";
+      raw.delivered_at = now;
+      offlineEvent(raw, "delivered", body?.note ? `Передача: ${body.note}` : "Продавец отметил передачу товара");
+    } else if (action === "confirm") {
+      raw.status = "completed";
+      raw.completed_at = now;
+      offlineEvent(raw, "completed", "Покупатель подтвердил получение");
+    } else if (action === "cancel") {
+      raw.status = "cancelled";
+      offlineEvent(raw, "cancelled", body?.reason ? `Сделка отменена: ${body.reason}` : "Сделка отменена");
+    } else if (action === "dispute") {
+      raw.status = "disputed";
+      raw.dispute_reason = String(body?.reason || "");
+      offlineEvent(raw, "disputed", "Открыт спор");
+    } else if (action === "resolve") {
+      const refund = body?.outcome === "refund";
+      raw.status = refund ? "refunded" : "completed";
+      raw.resolution = refund ? "Возврат покупателю" : "Выплата продавцу";
+      raw.completed_at = now;
+      offlineEvent(raw, refund ? "resolved_refund" : "resolved_release", raw.resolution);
+    }
+    raw.updated_at = now;
+    offlineSave();
+    return offlinePublic(raw);
+  }
+
+  function offlineApi(path, method, body) {
+    offlineEnsure();
+    const parts = String(path).split("?")[0].split("/").filter(Boolean);
+    if (!parts.length) return { ok: true };
+    if (parts[0] === "config") return offlineConfig();
+    if (parts[0] === "me") return offlineMe();
+    if (parts[0] === "deals") {
+      if (parts.length === 1) {
+        if (method !== "GET") return offlineCreate(body || {});
+        return { items: state.offlineDeals.map(offlinePublic) };
+      }
+      const code = decodeURIComponent(parts[1]);
+      if (parts.length === 2) {
+        const raw = state.offlineDeals.find((deal) => deal.code === code);
+        if (!raw) {
+          const error = new Error("Сделка не найдена");
+          error.status = 404;
+          throw error;
+        }
+        return offlinePublic(raw);
+      }
+      return offlineAdvance(code, parts[2], body || {});
+    }
+    if (parts[0] === "wallet" && parts[1] === "withdraw-access") {
+      const completed = state.offlineDeals.filter((deal) => deal.status === "completed").length;
+      return { allowed: completed >= 3, completed, required: 3 };
+    }
+    if (parts[0] === "wallet") return { ok: true };
+    if (parts[0] === "admin") return { items: [] };
+    return { ok: true };
+  }
+
+  function isBackendMissing(response, raw) {
+    const type = response.headers.get("content-type") || "";
+    if (type.includes("text/html")) return response.status === 404 || response.status >= 500;
+    if (response.status === 500 && /BOT_ORIGIN|ASSETS binding/i.test(raw)) return true;
+    if ([502, 503, 520, 521, 522, 523, 524].includes(response.status)) return true;
+    if (response.status === 404 && /404 page not found/i.test(String(raw || ""))) return true;
+    return false;
+  }
 
   /* ------------------------------------------------------------------ utils */
 
@@ -249,6 +572,9 @@
   /* -------------------------------------------------------------------- api */
 
   async function api(path, options = {}) {
+    const method = String(options.method || "GET").toUpperCase();
+    if (state.offline) return offlineApi(path, method, options.body);
+
     const headers = { ...(options.headers || {}) };
     if (tg?.initData) {
       headers["X-Telegram-Init-Data"] = tg.initData;
@@ -256,13 +582,21 @@
     if (options.body !== undefined) headers["Content-Type"] = "application/json";
     headers["X-Lang"] = getLang();
 
-    const response = await fetch("/api" + path, {
-      method: options.method || "GET",
-      headers,
-      body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
-    });
+    let response;
+    let raw = "";
+    try {
+      response = await fetch("/api" + path, {
+        method,
+        headers,
+        body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
+      });
+      raw = await response.text();
+    } catch (_) {
+      // Сеть/бэкенд недоступны — работаем на встроенных данных.
+      state.offline = true;
+      return offlineApi(path, method, options.body);
+    }
 
-    const raw = await response.text();
     let data = {};
     try {
       data = raw ? JSON.parse(raw) : {};
@@ -270,6 +604,10 @@
       data = { message: raw };
     }
     if (!response.ok) {
+      if (isBackendMissing(response, raw)) {
+        state.offline = true;
+        return offlineApi(path, method, options.body);
+      }
       const error = new Error(data.message || data.detail || `Ошибка ${response.status}`);
       error.status = response.status;
       throw error;
@@ -2058,6 +2396,8 @@
   /* --------------------------------------------------------------------- boot */
 
   async function boot() {
+    // Повторная попытка: снова проверяем бэкенд, прежде чем остаться офлайн.
+    state.offline = false;
     try {
       // Убираем служебный хэш Telegram, чтобы ?tab=... и ?deal=... читались.
       if (location.hash && !location.hash.startsWith("#/")) {
@@ -2073,11 +2413,20 @@
       state.deals = deals.items || [];
       renderRoute();
     } catch (error) {
-      const message =
-        error.status === 401
-          ? "Откройте приложение через Telegram-бота Gumroad — так безопаснее."
-          : error.message || "Не удалось загрузить данные";
-      drawError("Приложение не открылось", message);
+      if (error.status === 401) {
+        drawError(
+          "Приложение не открылось",
+          "Откройте приложение через Telegram-бота Gumroad — так безопаснее."
+        );
+        return;
+      }
+      // Любая другая ошибка — не блокируем интерфейс, работаем офлайн.
+      state.offline = true;
+      offlineEnsure();
+      state.config = state.config || offlineConfig();
+      state.me = offlineMe();
+      state.deals = state.offlineDeals.map(offlinePublic);
+      renderRoute();
     }
   }
 

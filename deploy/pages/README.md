@@ -9,6 +9,10 @@ Cloudflare Pages умеет раздавать только статику. Pyth
 - `functions/api/[[path]].js` — прокси `/api/*` на `BOT_ORIGIN`;
 - `web/_routes.json` — в Functions уходят только `/api` и `/api/*`.
 
+Если `BOT_ORIGIN` не задан или бэкенд недоступен, мини-апп не показывает
+ошибку: он открывается и работает на встроенных данных (сделки хранятся в
+браузере). Реальный бэкенд нужен только для общих сделок, баланса и бота.
+
 ## 1. Создать проект Pages
 
 1. Cloudflare Dashboard → **Workers & Pages** → **Create** → **Pages** →
@@ -20,9 +24,10 @@ Cloudflare Pages умеет раздавать только статику. Pyth
 6. Build output directory: `web`.
 7. Root directory: оставить пустым (корень репозитория).
 
-## 2. Добавить переменную
+## 2. Переменная BOT_ORIGIN (необязательно)
 
-В проекте Pages: **Settings → Variables and Secrets → Production**:
+Переменная нужна только если есть живой Python-бэкенд. В проекте Pages:
+**Settings → Variables and Secrets → Production**:
 
 ```env
 BOT_ORIGIN=https://<домен-бота>
@@ -30,6 +35,7 @@ BOT_ORIGIN=https://<домен-бота>
 
 Без завершающего `/`. Это адрес, где реально работает FastAPI и бот.
 После добавления переменной сделать **Retry deployment** / новый деплой.
+Без переменной приложение работает локально, без общей базы.
 
 ## 3. Проверить
 
@@ -40,7 +46,8 @@ https://<project>.pages.dev/api/health
 ```
 
 Должно вернуться что-то вроде `{"ok":true}`. Если вернулось
-`BOT_ORIGIN is not configured` — переменная не попала в деплой.
+`BOT_ORIGIN is not configured`, значит переменная не задана — приложение
+всё равно откроется и будет работать локально.
 
 Затем проверить страницы:
 
