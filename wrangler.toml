@@ -8,6 +8,8 @@ compatibility_date = "2026-11-26"
 directory = "web"
 binding = "ASSETS"
 
-# BOT_ORIGIN is set in the Cloudflare dashboard:
-# Workers & Pages -> hdfhdfb -> Settings -> Variables and Secrets.
-# Value: HTTPS address of the Python bot + FastAPI host (no trailing slash).
+# BOT_ORIGIN is the Python bot + FastAPI host (no trailing slash).
+# Kept here so a normal deploy configures the proxy without dashboard steps.
+# If the backend domain changes, update it here and push.
+[vars]
+BOT_ORIGIN = "https://bot-1795712069-5284-anatoly225.bothost.tech"
