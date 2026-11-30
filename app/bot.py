@@ -51,7 +51,7 @@ from aiogram.utils.keyboard import InlineKeyboardBuilder
 
 from . import escrow, market
 from .config import settings
-from .emoji import pe
+from .emoji import pe, split_icon
 from .i18n import tr
 from .models import CURRENCIES, fmt_amount, fmt_usd, parse_amount, quantize, split_fee, usd_value
 from .notify import notifier
@@ -116,11 +116,19 @@ def market_url(lang: str = "ru") -> str:
 
 
 def blue(markup: InlineKeyboardMarkup) -> InlineKeyboardMarkup:
-    """Красит все кнопки в синий (Bot API 9.4+: style="primary")."""
+    """Красит все кнопки в синий и ставит премиум-эмодзи перед подписью.
+
+    Bot API 9.4+: ``style="primary"`` и ``icon_custom_emoji_id``.
+    """
     for row in markup.inline_keyboard:
         for button in row:
             if not getattr(button, "style", None):
                 button.style = "primary"
+            if not getattr(button, "icon_custom_emoji_id", None):
+                icon, text = split_icon(button.text)
+                if icon:
+                    button.icon_custom_emoji_id = icon
+                    button.text = text
     return markup
 
 
@@ -154,7 +162,7 @@ def welcome_menu(lang: str = "ru") -> InlineKeyboardMarkup:
         ),
     )
     builder.row(
-        InlineKeyboardButton(text="🌐 " + tr("Сменить язык", lang), callback_data="lang"),
+        InlineKeyboardButton(text="🔤 " + tr("Сменить язык", lang), callback_data="lang"),
     )
     return blue(builder.as_markup())
 
@@ -175,10 +183,10 @@ def main_menu(lang: str = "ru") -> InlineKeyboardMarkup:
         InlineKeyboardButton(text="🎁 " + tr("Маркет подарков", lang), web_app=WebAppInfo(url=market_url(lang))),
     )
     builder.row(
-        InlineKeyboardButton(text="🔑 " + tr("Войти по коду", lang), callback_data="enter_code"),
+        InlineKeyboardButton(text="🔓 " + tr("Войти по коду", lang), callback_data="enter_code"),
         InlineKeyboardButton(text="❔ " + tr("Как это работает", lang), callback_data="how"),
     )
-    builder.row(InlineKeyboardButton(text="🌐 " + tr("Язык", lang), callback_data="lang"))
+    builder.row(InlineKeyboardButton(text="🔤 " + tr("Язык", lang), callback_data="lang"))
     return blue(builder.as_markup())
 
 
@@ -253,11 +261,11 @@ async def send_welcome(target, lang: str) -> None:
 
 def deal_keyboard(deal: dict, viewer_id: int | None, lang: str = "ru") -> InlineKeyboardMarkup:
     builder = InlineKeyboardBuilder()
-    builder.row(InlineKeyboardButton(text="📄 " + tr("Открыть сделку", lang), web_app=WebAppInfo(url=with_lang(deal["webapp_url"], lang))))
+    builder.row(InlineKeyboardButton(text="📁 " + tr("Открыть сделку", lang), web_app=WebAppInfo(url=with_lang(deal["webapp_url"], lang))))
     if deal["role"] == "buyer" and deal["status"] == "waiting_payment":
         builder.row(
             InlineKeyboardButton(
-                text="💳 " + tr("Оплатить с баланса", lang), callback_data=f"paybal:{deal['code']}"
+                text="🪙 " + tr("Оплатить с баланса", lang), callback_data=f"paybal:{deal['code']}"
             )
         )
     if deal["role"] == "guest" and deal["status"] == "waiting_buyer":
@@ -266,13 +274,13 @@ def deal_keyboard(deal: dict, viewer_id: int | None, lang: str = "ru") -> Inline
             if deal.get("invite_role") == "seller"
             else "Присоединиться"
         )
-        builder.row(InlineKeyboardButton(text="🤝 " + tr(label, lang), callback_data=f"join:{deal['code']}"))
+        builder.row(InlineKeyboardButton(text="👥️ " + tr(label, lang), callback_data=f"join:{deal['code']}"))
     if deal["role"] in {"seller", "buyer"} and deal["status"] == "waiting_buyer":
         invite = deal["invite_link"] or ""
         builder.row(
             InlineKeyboardButton(text="🔗 " + tr("Скопировать ссылку", lang), copy_text=CopyTextButton(text=invite)),
             InlineKeyboardButton(
-                text="📤 " + tr("Поделиться", lang),
+                text="📨 " + tr("Поделиться", lang),
                 url=f"https://t.me/share/url?url={quote(invite)}&text={quote(T(lang, 'Сделка в Gumroad: ', 'Deal on Gumroad: ') + deal['title'])}",
             ),
         )
@@ -559,7 +567,7 @@ async def start_create(message: Message, state: FSMContext) -> None:
     for info in CURRENCIES.values():
         builder.button(text=info.code, callback_data=f"cur:{info.code}")
     builder.adjust(2)
-    builder.row(InlineKeyboardButton(text="✖️ " + tr("Отмена", lang), callback_data="create_cancel"))
+    builder.row(InlineKeyboardButton(text="🚫 " + tr("Отмена", lang), callback_data="create_cancel"))
     await message.answer(tr("Выберите валюту сделки:", lang), reply_markup=blue(builder.as_markup()))
 
 
@@ -703,7 +711,7 @@ async def preview_deal(message: Message, state: FSMContext, edit: bool = False, 
     builder.row(InlineKeyboardButton(text="✅ " + tr("Создать сделку", lang), callback_data="create:yes"))
     builder.row(
         InlineKeyboardButton(text="🔄 " + tr("Заново", lang), callback_data="create"),
-        InlineKeyboardButton(text="✖️ " + tr("Отмена", lang), callback_data="create_cancel"),
+        InlineKeyboardButton(text="🚫 " + tr("Отмена", lang), callback_data="create_cancel"),
     )
     await state.set_state(CreateDeal.confirm)
     if edit:
@@ -744,11 +752,11 @@ async def cb_create_yes(callback: CallbackQuery, state: FSMContext) -> None:
         f"{tr('Деньги будут под защитой до подтверждения покупателем.', lang)}"
     )
     builder = InlineKeyboardBuilder()
-    builder.row(InlineKeyboardButton(text="📄 " + tr("Открыть сделку", lang), web_app=WebAppInfo(url=with_lang(deal["webapp_url"], lang))))
+    builder.row(InlineKeyboardButton(text="📁 " + tr("Открыть сделку", lang), web_app=WebAppInfo(url=with_lang(deal["webapp_url"], lang))))
     builder.row(
         InlineKeyboardButton(text="🔗 " + tr("Скопировать ссылку", lang), copy_text=CopyTextButton(text=invite)),
         InlineKeyboardButton(
-            text="📤 " + tr("Поделиться", lang),
+            text="📨 " + tr("Поделиться", lang),
             url=f"https://t.me/share/url?url={quote(invite)}&text={quote(T(lang, 'Сделка в Gumroad: ', 'Deal on Gumroad: ') + deal['title'])}",
         ),
     )
@@ -763,7 +771,7 @@ async def cb_enter_code(callback: CallbackQuery, state: FSMContext) -> None:
     lang = await lang_of(callback.from_user.id)
     await state.set_state(EnterCode.code)
     builder = InlineKeyboardBuilder()
-    builder.row(InlineKeyboardButton(text="✖️ " + tr("Отмена", lang), callback_data="menu"))
+    builder.row(InlineKeyboardButton(text="🚫 " + tr("Отмена", lang), callback_data="menu"))
     await callback.message.edit_text(
         T(
             lang,
@@ -1207,7 +1215,7 @@ async def cmd_disputes(message: Message) -> None:
     )
     for deal in items[:10]:
         builder = InlineKeyboardBuilder()
-        builder.row(InlineKeyboardButton(text="📄 " + tr("Открыть", lang), web_app=WebAppInfo(url=with_lang(deal["webapp_url"], lang))))
+        builder.row(InlineKeyboardButton(text="📁 " + tr("Открыть", lang), web_app=WebAppInfo(url=with_lang(deal["webapp_url"], lang))))
         builder.row(
             InlineKeyboardButton(text="✅ " + tr("Выплатить продавцу", lang), callback_data=f"arb:release:{deal['code']}"),
             InlineKeyboardButton(text="↩️ " + tr("Вернуть покупателю", lang), callback_data=f"arb:refund:{deal['code']}"),
@@ -1240,7 +1248,7 @@ async def cb_arbitrate(callback: CallbackQuery) -> None:
           f"Decision made on <code>{deal['code']}</code>\nStatus: {deal['status_label']}"),
         reply_markup=blue(
             InlineKeyboardMarkup(
-                inline_keyboard=[[InlineKeyboardButton(text="📄 " + tr("Открыть сделку", lang), web_app=WebAppInfo(url=with_lang(deal["webapp_url"], lang)))]]
+                inline_keyboard=[[InlineKeyboardButton(text="📁 " + tr("Открыть сделку", lang), web_app=WebAppInfo(url=with_lang(deal["webapp_url"], lang)))]]
             )
         ),
     )

@@ -83,3 +83,25 @@ def pe(emoji: str, fallback: str | None = None) -> str:
     if not emoji_id:
         return fallback or emoji
     return f'<tg-emoji emoji-id="{emoji_id}">{fallback or emoji}</tg-emoji>'
+
+
+_PREFIX_CACHE = tuple(
+    sorted(((sym, sym.replace("\ufe0f", ""), eid) for sym, eid in EMOJI_IDS.items()), key=lambda item: -len(item[0]))
+)
+
+
+def split_icon(text: str) -> tuple[str | None, str]:
+    """Отделить ведущий эмодзи кнопки от подписи.
+
+    В кнопках премиум-эмодзи задаются полем ``icon_custom_emoji_id``,
+    а не тегом в тексте, поэтому символ из подписи убираем.
+    Возвращает ``(emoji_id, подпись)``; если эмодзи нет в наборе —
+    ``(None, исходный текст)``.
+    """
+    for symbol, plain, emoji_id in _PREFIX_CACHE:
+        for variant in (symbol, plain):
+            if variant and text.startswith(variant):
+                rest = text[len(variant) :].strip()
+                if rest:
+                    return emoji_id, rest
+    return None, text
