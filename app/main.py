@@ -164,6 +164,7 @@ app.include_router(market_router)
 
 app.mount("/app", StaticFiles(directory=str(WEB_DIR / "app"), html=True), name="miniapp")
 app.mount("/market", StaticFiles(directory=str(WEB_DIR / "market"), html=True), name="market")
+app.mount("/pay", StaticFiles(directory=str(WEB_DIR / "pay"), html=True), name="pay")
 app.mount("/assets", StaticFiles(directory=str(WEB_DIR / "assets")), name="assets")
 app.mount("/static", StaticFiles(directory=str(WEB_DIR / "static")), name="static")
 

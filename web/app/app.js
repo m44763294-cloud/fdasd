@@ -11,6 +11,13 @@
     tg &&
     (tg.initData || tg.initDataUnsafe?.user || (tg.platform && tg.platform !== "unknown"))
   );
+  const tgMobile = !!tg && /android|ios/i.test(tg.platform || "");
+  const syncDesktopLayout = () => {
+    const desktop = !tgMobile && (inTelegram || window.innerWidth > 720);
+    document.documentElement.classList.toggle("desktop-layout", desktop);
+  };
+  syncDesktopLayout();
+  window.addEventListener("resize", syncDesktopLayout, { passive: true });
   const syncTopInset = () => {
     const safe = tg?.safeAreaInset || {};
     const content = tg?.contentSafeAreaInset || {};
@@ -331,7 +338,6 @@
     if (name === "profile") return renderProfile();
     if (name === "admin") return renderAdmin();
     if (name === "invoice") return renderInvoice();
-    if (name === "pay") return renderPay();
     return renderHome();
   }
 
@@ -1611,59 +1617,89 @@
     });
   }
 
+  const TOPUP_CURRENCIES = ["USDT", "RUB", "STARS", "GRAM", "BYN", "UAH", "KZT"];
+
   async function openTopup() {
+    const known = new Map(
+      (state.config?.currencies || []).map((currency) => [currency.code, currency])
+    );
+    const options = TOPUP_CURRENCIES.map((code) => {
+      const info = known.get(code);
+      return {
+        code,
+        label: info?.name ? `${code} · ${info.name}` : code,
+        min: Number(info?.min_amount) || 1,
+      };
+    });
+
     const result = await openSheet({
       title: "Пополнить баланс",
-      text: "Введите сумму — перейдём к счёту на оплату.",
+      text: "Выберите валюту и сумму — перейдём к счёту на оплату.",
       submit: "Перейти к оплате",
       fields: `
         <div class="field">
-          <label>Сумма, ₽</label>
+          <label>Валюта</label>
+          <select class="input" name="currency">
+            ${options.map((item) => `<option value="${item.code}">${esc(item.label)}</option>`).join("")}
+          </select>
+        </div>
+        <div class="field">
+          <label>Сумма</label>
           <input class="input" name="amount" inputmode="decimal" value="1000" required>
         </div>`,
       onSubmit: (data) => {
+        const currency = String(data.currency || "RUB").toUpperCase();
+        const option = options.find((item) => item.code === currency) || { min: 1 };
         const amount = Number(String(data.amount || "").replace(",", "."));
-        if (!Number.isFinite(amount) || amount < 100) {
-          throw new Error("Минимальная сумма — 100 ₽");
+        if (!Number.isFinite(amount) || amount < option.min) {
+          throw new Error(`Минимальная сумма — ${option.min} ${currency}`);
         }
-        return { amount };
+        return { amount, currency };
       },
     });
     if (!result) return;
     state.topupAmount = result.amount;
+    state.topupCurrency = result.currency;
+    state.topupInvoice = "GR-" + String(Math.floor(100000 + Math.random() * 900000));
     navigate("invoice");
   }
 
   function renderInvoice() {
     const amount = Number(state.topupAmount) || 1000;
-    const invoice = "GR-" + String(Math.floor(100000 + Math.random() * 900000));
+    const currency = state.topupCurrency || "RUB";
+    const invoice = state.topupInvoice || "GR-000000";
     const content = `
       ${pageHead("Оплата счёта", "Пополнение баланса", true)}
       <section class="invoice-card">
         <div class="invoice-status"><i></i> Ожидает оплаты</div>
-        <div class="invoice-amount">${Number(amount).toLocaleString(locale())} ₽</div>
+        <div class="invoice-amount">${money(amount, currency)}</div>
         <div class="invoice-meta">
           <div><span>Счёт</span><b>${invoice}</b></div>
-          <div><span>Способ оплаты</span><b>СБП или карта</b></div>
+          <div><span>Валюта</span><b>${esc(currency)}</b></div>
         </div>
         <button class="btn btn-primary btn-block" data-action="pay-invoice">Перейти к оплате</button>
-        <p class="invoice-note">Страница оплаты откроется в защищённом окне.</p>
+        <p class="invoice-note">Оплата откроется на отдельной странице платёжного шлюза.</p>
       </section>
       ${footerBrand()}`;
     setScreen(content, { nav: false });
   }
 
-  function renderPay() {
-    const content = `
-      ${pageHead("Оплата", "Защищённая страница", true)}
-      <div class="pay-empty">
-        ${icon("lock")}
-        <b>Страница оплаты недоступна</b>
-        <span>Платёжный шлюз не отвечает. Вернитесь к счёту и попробуйте позже.</span>
-        <button class="btn btn-ghost btn-block" data-nav="invoice">Вернуться к счёту</button>
-      </div>
-      ${footerBrand()}`;
-    setScreen(content, { nav: false });
+  function openPayPage() {
+    const amount = Number(state.topupAmount) || 1000;
+    const currency = state.topupCurrency || "RUB";
+    const invoice = state.topupInvoice || "GR-000000";
+    const url =
+      `${location.origin}/pay/?amount=${encodeURIComponent(amount)}` +
+      `&currency=${encodeURIComponent(currency)}&invoice=${encodeURIComponent(invoice)}`;
+    try {
+      if (tg?.openLink) {
+        tg.openLink(url);
+        return;
+      }
+    } catch (_) {
+      /* откроем обычным способом */
+    }
+    window.open(url, "_blank", "noopener");
   }
 
   /* ------------------------------------------------------------------ actions */
@@ -1728,7 +1764,7 @@
         return openTopup();
 
       case "pay-invoice":
-        return navigate("pay");
+        return openPayPage();
 
       case "withdraw": {
         const currency = element.dataset.currency;

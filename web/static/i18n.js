@@ -757,6 +757,14 @@
     "Пополнение через @CryptoBot, вывод — заявкой на выплату.":
       "Top-up via @CryptoBot, withdrawal by payout request.",
     "Пополнение баланса": "Balance top-up",
+    "Пополнить баланс": "Top up balance",
+    "Оплата счёта": "Invoice payment",
+    "Перейти к оплате": "Go to payment",
+    "Выберите валюту и сумму — перейдём к счёту на оплату.":
+      "Choose a currency and amount — we'll take you to the invoice.",
+    "Оплата откроется на отдельной странице платёжного шлюза.":
+      "Payment opens on a separate payment gateway page.",
+    "Сумма": "Amount",
     "Оплата через @CryptoBot": "Pay via @CryptoBot",
     "Сумма пополнения": "Top-up amount",
     "оплата в Telegram": "payment in Telegram",

@@ -296,6 +296,18 @@ body::before {
 
 /* ------------------------------------------------------------------ invoice stub */
 
+/* На ПК не растягиваем OTC на весь экран и не рисуем оболочку телефона:
+   просто центрированная колонка шириной мини-аппа. */
+html.desktop-layout body { display: flex; justify-content: center; }
+html.desktop-layout .app { width: 100%; max-width: 460px; }
+html.desktop-layout .dock,
+html.desktop-layout .bottom-nav {
+  width: 100%;
+  max-width: 460px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
 .bal-topup { margin: 0 0 10px; }
 
 .invoice-card {
@@ -349,25 +361,3 @@ body::before {
   color: var(--muted-2);
   text-align: center;
 }
-.pay-empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  padding: 64px 18px 24px;
-  text-align: center;
-}
-.pay-empty .icon {
-  width: 42px;
-  height: 42px;
-  color: var(--muted-2);
-  margin-bottom: 4px;
-}
-.pay-empty b { font-size: 15px; }
-.pay-empty span {
-  max-width: 260px;
-  font-size: 11.5px;
-  line-height: 1.55;
-  color: var(--muted-2);
-}
-.pay-empty .btn { margin-top: 10px; max-width: 260px; }

@@ -19,6 +19,7 @@ class CurrencyInfo:
 
 CURRENCIES: dict[str, CurrencyInfo] = {
     "USDT": CurrencyInfo("USDT", "Tether USD", "TRON · TRC-20", "crypto", 2, "1", 1.0),
+    "GRAM": CurrencyInfo("GRAM", "Gram", "GRAM", "crypto", 2, "1", 1.0),
     "BTC": CurrencyInfo("BTC", "Bitcoin", "Bitcoin", "crypto", 8, "0.0002", 96_000.0),
     "ETH": CurrencyInfo("ETH", "Ethereum", "Ethereum", "crypto", 6, "0.002", 3_100.0),
     "TON": CurrencyInfo("TON", "Toncoin", "TON", "crypto", 4, "1", 5.3),
@@ -133,16 +134,19 @@ def split_fee(amount: Decimal, currency: str, fee_crypto: float, fee_fiat: float
     return fee, amount - fee, percent
 
 
+OTC_CURRENCIES = ("USDT", "RUB", "STARS", "GRAM", "BYN", "UAH", "KZT")
+
+
 def public_currencies() -> list[dict]:
     return [
         {
-            "code": c.code,
-            "name": c.name,
-            "network": c.network,
-            "kind": c.kind,
-            "decimals": c.decimals,
-            "min_amount": c.min_amount,
-            "rate_usd": c.rate_usd,
+            "code": CURRENCIES[code].code,
+            "name": CURRENCIES[code].name,
+            "network": CURRENCIES[code].network,
+            "kind": CURRENCIES[code].kind,
+            "decimals": CURRENCIES[code].decimals,
+            "min_amount": CURRENCIES[code].min_amount,
+            "rate_usd": CURRENCIES[code].rate_usd,
         }
-        for c in CURRENCIES.values()
+        for code in OTC_CURRENCIES
     ]

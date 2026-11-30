@@ -1057,7 +1057,7 @@ button{position:relative;overflow:hidden}
 }
 
 </style>
-<link rel="stylesheet" href="gumroad.css?v=15">
+<link rel="stylesheet" href="gumroad.css?v=16">
 </head>
 <body>
 
@@ -1171,7 +1171,7 @@ button{position:relative;overflow:hidden}
   </div>
 </div>
 
-<script src="/static/i18n.js?v=34"></script>
+<script src="/static/i18n.js?v=35"></script>
 <script src="market-data.js"></script>
 <script src="orders.js"></script>
 <script>
@@ -1309,7 +1309,7 @@ const MIN_RENT = GIFTS.reduce((m, g) => Math.min(m, g.rent), Infinity);
 const MIN_NUM_RENT = Math.min(...NUMBERS.map(n => n.rent));
 const HERO_LOTS = new Map(GIFTS.map(g => [g.id, g.image]));
 const heroLot = id => HERO_LOTS.get(id) || GIFTS[0]?.image || '';
-const HERO_PICKS = ['Eternal Rose', 'Diamond Ring', 'Crystal Ball', "Durov's Cap"]
+const HERO_PICKS = ['Heart Locket', 'Diamond Ring', 'Crystal Ball', "Durov's Cap"]
   .map(name => GIFTS.find(g => g.name === name))
   .filter(Boolean)
   .slice(0, 2);
@@ -1997,7 +1997,6 @@ function eventJoinSheet() {
       <div class="pay-box">
         <span><b>Билет появляется автоматически после покупки или аренды подарка</b></span>
       </div>
-      <p class="pay-note">Купи или арендуй подарок до 31 декабря — билет придёт сам, отдельно ничего делать не нужно.</p>
       <button class="buy" data-go="store">Смотреть подарки ${I.arrow}</button>`);
     return;
   }
