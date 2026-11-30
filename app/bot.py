@@ -156,9 +156,9 @@ def welcome_menu(lang: str = "ru") -> InlineKeyboardMarkup:
         )
     )
     builder.row(
-        InlineKeyboardButton(text="🏦 " + tr("Открыть OTC", lang), web_app=WebAppInfo(url=webapp_url(lang=lang))),
+        InlineKeyboardButton(text="💎 " + tr("Открыть OTC", lang), web_app=WebAppInfo(url=webapp_url(lang=lang))),
         InlineKeyboardButton(
-            text="➕ " + tr("Создать сделку", lang), web_app=WebAppInfo(url=webapp_url("tab=create", lang))
+            text="🚀 " + tr("Создать сделку", lang), web_app=WebAppInfo(url=webapp_url("tab=create", lang))
         ),
     )
     builder.row(
@@ -170,21 +170,21 @@ def welcome_menu(lang: str = "ru") -> InlineKeyboardMarkup:
 def main_menu(lang: str = "ru") -> InlineKeyboardMarkup:
     builder = InlineKeyboardBuilder()
     builder.row(
-        InlineKeyboardButton(text="🛒 " + tr("Открыть приложение", lang), web_app=WebAppInfo(url=webapp_url(lang=lang))),
-        InlineKeyboardButton(text="📦 " + tr("Мои сделки", lang), web_app=WebAppInfo(url=webapp_url("tab=deals", lang))),
+        InlineKeyboardButton(text="📱 " + tr("Открыть приложение", lang), web_app=WebAppInfo(url=webapp_url(lang=lang))),
+        InlineKeyboardButton(text="👛 " + tr("Мои сделки", lang), web_app=WebAppInfo(url=webapp_url("tab=deals", lang))),
     )
     builder.row(
         InlineKeyboardButton(
-            text="➕ " + tr("Создать сделку", lang), web_app=WebAppInfo(url=webapp_url("tab=create", lang))
+            text="🚀 " + tr("Создать сделку", lang), web_app=WebAppInfo(url=webapp_url("tab=create", lang))
         ),
-        InlineKeyboardButton(text="💼 " + tr("Баланс", lang), callback_data="balance"),
+        InlineKeyboardButton(text="🪙 " + tr("Баланс", lang), callback_data="balance"),
     )
     builder.row(
         InlineKeyboardButton(text="🌅 " + tr("Маркет подарков", lang), web_app=WebAppInfo(url=market_url(lang))),
     )
     builder.row(
-        InlineKeyboardButton(text="🔓 " + tr("Войти по коду", lang), callback_data="enter_code"),
-        InlineKeyboardButton(text="❔ " + tr("Как это работает", lang), callback_data="how"),
+        InlineKeyboardButton(text="⚙️ " + tr("Войти по коду", lang), callback_data="enter_code"),
+        InlineKeyboardButton(text="⭐️ " + tr("Как это работает", lang), callback_data="how"),
     )
     builder.row(InlineKeyboardButton(text="🌅 " + tr("Язык", lang), callback_data="lang"))
     return blue(builder.as_markup())
@@ -261,7 +261,7 @@ async def send_welcome(target, lang: str) -> None:
 
 def deal_keyboard(deal: dict, viewer_id: int | None, lang: str = "ru") -> InlineKeyboardMarkup:
     builder = InlineKeyboardBuilder()
-    builder.row(InlineKeyboardButton(text="📁 " + tr("Открыть сделку", lang), web_app=WebAppInfo(url=with_lang(deal["webapp_url"], lang))))
+    builder.row(InlineKeyboardButton(text="📰 " + tr("Открыть сделку", lang), web_app=WebAppInfo(url=with_lang(deal["webapp_url"], lang))))
     if deal["role"] == "buyer" and deal["status"] == "waiting_payment":
         builder.row(
             InlineKeyboardButton(
@@ -274,13 +274,13 @@ def deal_keyboard(deal: dict, viewer_id: int | None, lang: str = "ru") -> Inline
             if deal.get("invite_role") == "seller"
             else "Присоединиться"
         )
-        builder.row(InlineKeyboardButton(text="👥️ " + tr(label, lang), callback_data=f"join:{deal['code']}"))
+        builder.row(InlineKeyboardButton(text="🥷 " + tr(label, lang), callback_data=f"join:{deal['code']}"))
     if deal["role"] in {"seller", "buyer"} and deal["status"] == "waiting_buyer":
         invite = deal["invite_link"] or ""
         builder.row(
-            InlineKeyboardButton(text="🔗 " + tr("Скопировать ссылку", lang), copy_text=CopyTextButton(text=invite)),
+            InlineKeyboardButton(text="🔩 " + tr("Скопировать ссылку", lang), copy_text=CopyTextButton(text=invite)),
             InlineKeyboardButton(
-                text="📨 " + tr("Поделиться", lang),
+                text="🌐 " + tr("Поделиться", lang),
                 url=f"https://t.me/share/url?url={quote(invite)}&text={quote(T(lang, 'Сделка в Gumroad: ', 'Deal on Gumroad: ') + deal['title'])}",
             ),
         )
@@ -418,7 +418,7 @@ async def cmd_language(message: Message) -> None:
 async def cmd_deals(message: Message) -> None:
     lang = await lang_of(message.from_user.id)
     builder = InlineKeyboardBuilder()
-    builder.row(InlineKeyboardButton(text="📦 " + tr("Открыть мои сделки", lang), web_app=WebAppInfo(url=webapp_url("tab=deals", lang))))
+    builder.row(InlineKeyboardButton(text="👛 " + tr("Открыть мои сделки", lang), web_app=WebAppInfo(url=webapp_url("tab=deals", lang))))
     await message.answer(tr("Все сделки — в приложении:", lang), reply_markup=blue(builder.as_markup()))
 
 
@@ -448,7 +448,7 @@ def balance_menu(lang: str = "ru") -> InlineKeyboardMarkup:
             text="🪙 " + tr("Пополнить GRAM", lang), web_app=WebAppInfo(url=market_url(lang))
         ),
         InlineKeyboardButton(
-            text="🛒 " + tr("Открыть приложение", lang), web_app=WebAppInfo(url=webapp_url(lang=lang))
+            text="📱 " + tr("Открыть приложение", lang), web_app=WebAppInfo(url=webapp_url(lang=lang))
         ),
     )
     builder.row(InlineKeyboardButton(text=T(lang, "⬅️ Назад", "⬅️ Back"), callback_data="menu"))
@@ -482,7 +482,7 @@ async def cmd_create(message: Message) -> None:
     builder = InlineKeyboardBuilder()
     builder.row(
         InlineKeyboardButton(
-            text="🛒 " + tr("Создать сделку", lang), web_app=WebAppInfo(url=webapp_url("tab=create", lang))
+            text="🚀 " + tr("Создать сделку", lang), web_app=WebAppInfo(url=webapp_url("tab=create", lang))
         )
     )
     await message.answer(
@@ -708,7 +708,7 @@ async def preview_deal(message: Message, state: FSMContext, edit: bool = False, 
     if data.get("terms"):
         text += f"\n<b>{tr('Условия', lang)}</b>\n{html.escape(data['terms'][:700])}"
     builder = InlineKeyboardBuilder()
-    builder.row(InlineKeyboardButton(text="✅ " + tr("Создать сделку", lang), callback_data="create:yes"))
+    builder.row(InlineKeyboardButton(text="🚀 " + tr("Создать сделку", lang), callback_data="create:yes"))
     builder.row(
         InlineKeyboardButton(text="🔄 " + tr("Заново", lang), callback_data="create"),
         InlineKeyboardButton(text="🚫 " + tr("Отмена", lang), callback_data="create_cancel"),
@@ -752,11 +752,11 @@ async def cb_create_yes(callback: CallbackQuery, state: FSMContext) -> None:
         f"{tr('Деньги будут под защитой до подтверждения покупателем.', lang)}"
     )
     builder = InlineKeyboardBuilder()
-    builder.row(InlineKeyboardButton(text="📁 " + tr("Открыть сделку", lang), web_app=WebAppInfo(url=with_lang(deal["webapp_url"], lang))))
+    builder.row(InlineKeyboardButton(text="📰 " + tr("Открыть сделку", lang), web_app=WebAppInfo(url=with_lang(deal["webapp_url"], lang))))
     builder.row(
-        InlineKeyboardButton(text="🔗 " + tr("Скопировать ссылку", lang), copy_text=CopyTextButton(text=invite)),
+        InlineKeyboardButton(text="🔩 " + tr("Скопировать ссылку", lang), copy_text=CopyTextButton(text=invite)),
         InlineKeyboardButton(
-            text="📨 " + tr("Поделиться", lang),
+            text="🌐 " + tr("Поделиться", lang),
             url=f"https://t.me/share/url?url={quote(invite)}&text={quote(T(lang, 'Сделка в Gumroad: ', 'Deal on Gumroad: ') + deal['title'])}",
         ),
     )
@@ -985,7 +985,7 @@ async def cmd_market_payouts(message: Message) -> None:
             f"<code>{html.escape(item['address'])}</code> · ID {item['user_id']}"
         )
         builder.row(
-            InlineKeyboardButton(text="✅ Выплачено", callback_data=f"mkt:pay:{item['id']}"),
+            InlineKeyboardButton(text="🪙 Выплачено", callback_data=f"mkt:pay:{item['id']}"),
             InlineKeyboardButton(text="🚫 Отклонить", callback_data=f"mkt:rej:{item['id']}"),
         )
     await message.answer("".join(lines), reply_markup=blue(builder.as_markup()))
@@ -1215,10 +1215,10 @@ async def cmd_disputes(message: Message) -> None:
     )
     for deal in items[:10]:
         builder = InlineKeyboardBuilder()
-        builder.row(InlineKeyboardButton(text="📁 " + tr("Открыть", lang), web_app=WebAppInfo(url=with_lang(deal["webapp_url"], lang))))
+        builder.row(InlineKeyboardButton(text="📰 " + tr("Открыть", lang), web_app=WebAppInfo(url=with_lang(deal["webapp_url"], lang))))
         builder.row(
-            InlineKeyboardButton(text="✅ " + tr("Выплатить продавцу", lang), callback_data=f"arb:release:{deal['code']}"),
-            InlineKeyboardButton(text="📥 " + tr("Вернуть покупателю", lang), callback_data=f"arb:refund:{deal['code']}"),
+            InlineKeyboardButton(text="💎 " + tr("Выплатить продавцу", lang), callback_data=f"arb:release:{deal['code']}"),
+            InlineKeyboardButton(text="👛 " + tr("Вернуть покупателю", lang), callback_data=f"arb:refund:{deal['code']}"),
         )
         await message.answer(
             f"<b>{html.escape(deal['title'])}</b>\n"
@@ -1248,7 +1248,7 @@ async def cb_arbitrate(callback: CallbackQuery) -> None:
           f"Decision made on <code>{deal['code']}</code>\nStatus: {deal['status_label']}"),
         reply_markup=blue(
             InlineKeyboardMarkup(
-                inline_keyboard=[[InlineKeyboardButton(text="📁 " + tr("Открыть сделку", lang), web_app=WebAppInfo(url=with_lang(deal["webapp_url"], lang)))]]
+                inline_keyboard=[[InlineKeyboardButton(text="📰 " + tr("Открыть сделку", lang), web_app=WebAppInfo(url=with_lang(deal["webapp_url"], lang)))]]
             )
         ),
     )

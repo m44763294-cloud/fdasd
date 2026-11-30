@@ -1,4 +1,4 @@
-"""Премиум-эмодзи из набора Translucent Pack (@devaiden).
+"""Премиум-эмодзи из наборов The Open Emojis (@theopenemojis) и Translucent Pack (@devaiden).
 
 Telegram разрешает кастомные эмодзи только в тексте сообщений и подписях.
 Для кнопок остаются обычные символы, для текста — этот хелпер.
@@ -13,8 +13,9 @@ Telegram разрешает кастомные эмодзи только в те
 
 from __future__ import annotations
 
+# https://t.me/addemoji/theopenemojis
 # https://t.me/addemoji/TranslucentPack
-PACK_NAME = "TranslucentPack"
+PACK_NAME = "TheOpenEmojis"
 
 EMOJI_IDS: dict[str, str] = {
     "❤️": "5278611606756942667",
@@ -74,6 +75,19 @@ EMOJI_IDS: dict[str, str] = {
     "🔤": "5242602592357345985",
     "💱": "5255933397750014894",
     "🌅": "5303400229549135579",
+    # The Open Emojis (https://t.me/addemoji/theopenemojis)
+    # 🌅 в этом паке — синий 3D-куб (id ниже).
+    "💎": "5296742257146241213",
+    "👛": "5424976816530014958",
+    "🪙": "5388774339623540025",
+    "🌐": "5470016867252855402",
+    "🚀": "5258332798409783582",
+    "⭐️": "5402104393396931859",
+    "⚙️": "5260343246831237239",
+    "📰": "5257952710983955418",
+    "🔩": "5260249805522744465",
+    "🥷": "5386534612962915793",
+    "📱": "5246734896356936944",
     # Флаги — из набора Flags Emoji (https://t.me/addemoji/flagsemoji),
     # в Translucent Pack их нет.
     "🇷🇺": "5398017006165305287",
