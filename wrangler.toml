@@ -1,6 +1,6 @@
 # Cloudflare Workers deploy from the repository root.
 # The actual handler lives in deploy/workers/worker/index.js; static files in web/.
-name = "hdfhdfb"
+name = "fdasd"
 main = "deploy/workers/worker/index.js"
 compatibility_date = "2026-11-26"
 
