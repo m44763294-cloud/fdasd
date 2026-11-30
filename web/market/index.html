@@ -190,6 +190,14 @@ a{color:inherit}
   -webkit-background-clip:text;background-clip:text;color:transparent;
 }
 .hero p{margin-top:9px;font-size:8.8px;line-height:1.55;color:#a9bbdd;font-weight:500;max-width:150px}
+.hero-chips{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.hero-chips span{
+  display:inline-flex;align-items:center;gap:4px;padding:5px 9px;border-radius:999px;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.13);
+  font-size:6.5px;letter-spacing:.08em;text-transform:uppercase;color:#c7d6ef;font-weight:700;
+  backdrop-filter:blur(6px);
+}
+.hero-chips em{font-style:normal;color:#8fa3c8}
 .hero-art{position:absolute;inset:0;z-index:2;pointer-events:none}
 .hero-mark{position:absolute;left:-4px;bottom:-16px;height:78px;width:auto;opacity:.055;pointer-events:none;z-index:1}
 .hero-art::before{content:"";position:absolute;width:210px;height:210px;right:-30px;top:0;border-radius:50%;background:radial-gradient(circle,rgba(57,230,255,.28),transparent 66%);filter:blur(10px)}
@@ -406,7 +414,23 @@ a{color:inherit}
   text-transform:uppercase;color:#7de8c0;background:rgba(93,242,184,.12);border:1px solid rgba(93,242,184,.25);
 }
 .ev-chip.soon{color:#ffcf6a;background:rgba(255,207,106,.1);border-color:rgba(255,207,106,.25)}
-.ev-note{font-size:7.4px;color:#6d7791;line-height:1.6;font-weight:600;margin:2px 2px 8px}
+.ev-ticket{
+  position:relative;overflow:hidden;padding:16px;border-radius:18px;margin-bottom:12px;
+  background:linear-gradient(150deg,rgba(255,106,168,.14),rgba(124,108,255,.1));
+  border:1px dashed rgba(255,255,255,.22);
+}
+.ev-ticket::after{
+  content:"";position:absolute;right:-34px;top:-34px;width:120px;height:120px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,144,232,.28),transparent 70%);pointer-events:none;
+}
+.et-cap{display:block;font-size:6.4px;letter-spacing:.18em;text-transform:uppercase;color:#9aa6c0;font-weight:700}
+.et-code{display:block;margin-top:7px;font-family:var(--mono);font-size:21px;letter-spacing:-.03em;color:#fff}
+.et-row{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  margin-top:9px;padding-top:9px;border-top:1px solid rgba(255,255,255,.1);
+  font-size:8.4px;color:#9aa6c0;font-weight:600;
+}
+.et-row b{color:#fff;font-family:var(--mono);font-size:9.4px}
 @keyframes pulseDot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.8)}}
 
 /* page head / terms */
@@ -1042,7 +1066,7 @@ button{position:relative;overflow:hidden}
 }
 
 </style>
-<link rel="stylesheet" href="gumroad.css?v=12">
+<link rel="stylesheet" href="gumroad.css?v=13">
 </head>
 <body>
 
@@ -1156,7 +1180,7 @@ button{position:relative;overflow:hidden}
   </div>
 </div>
 
-<script src="/static/i18n.js?v=31"></script>
+<script src="/static/i18n.js?v=33"></script>
 <script src="market-data.js"></script>
 <script src="orders.js"></script>
 <script>
@@ -1253,26 +1277,28 @@ const GIFTS = (() => {
 const BY_ID = new Map(GIFTS.map(g => [g.id, g]));
 
 const NUMBERS = [
-  { num: '+888 0637 4895', price: 1800, rent: 57 },
-  { num: '+888 0692 6041', price: 1950, rent: 57 },
-  { num: '+888 0236 4157', price: 2100, rent: 60 },
-  { num: '+888 0426 9362', price: 2250, rent: 60 },
-  { num: '+888 0427 4317', price: 2400, rent: 60 },
-  { num: '+888 0439 5793', price: 2600, rent: 60 },
-  { num: '+888 0453 2179', price: 2800, rent: 60 },
-  { num: '+888 0496 4762', price: 3050, rent: 60 },
-  { num: '+888 0513 7462', price: 3300, rent: 60 },
-  { num: '+888 0514 7396', price: 3600, rent: 60 },
-  { num: '+888 0721 2941', price: 3900, rent: 60 },
-  { num: '+888 0834 9651', price: 4300, rent: 63 },
-  { num: '+888 0125 1254', price: 4800, rent: 90 },
-  { num: '+888 0130 6457', price: 5300, rent: 90 },
-  { num: '+888 0425 7215', price: 5900, rent: 90 },
-  { num: '+888 0752 7424', price: 6500, rent: 90 },
-  { num: '+888 777 77 77', price: 8200, rent: 262 },
-  { num: '+888 123 45 67', price: 9000, rent: 288 },
-  { num: '+888 900 90 09', price: 9800, rent: 314 },
-  { num: '+888 888 88 88', price: 11500, rent: 368 }
+  { num: '+888 0424 7692', price: 3495, rent: 115 },
+  { num: '+888 0538 1420', price: 3495, rent: 115 },
+  { num: '+888 0819 6420', price: 3498, rent: 115 },
+  { num: '+888 0395 2174', price: 3499, rent: 116 },
+  { num: '+888 0923 4751', price: 3500, rent: 116 },
+  { num: '+888 0752 9346', price: 3580, rent: 118 },
+  { num: '+888 0451 2673', price: 3599, rent: 119 },
+  { num: '+888 0851 4696', price: 3600, rent: 119 },
+  { num: '+888 0952 7314', price: 3600, rent: 119 },
+  { num: '+888 0941 7326', price: 3660, rent: 121 },
+  { num: '+888 0730 8465', price: 3691, rent: 122 },
+  { num: '+888 0649 3715', price: 3692, rent: 122 },
+  { num: '+888 0697 5492', price: 3692, rent: 122 },
+  { num: '+888 0620 9175', price: 3693, rent: 122 },
+  { num: '+888 0137 7942', price: 3694, rent: 122 },
+  { num: '+888 0536 5849', price: 3694, rent: 122 },
+  { num: '+888 0531 8469', price: 3695, rent: 122 },
+  { num: '+888 0974 2536', price: 3695, rent: 122 },
+  { num: '+888 0519 4736', price: 3696, rent: 122 },
+  { num: '+888 0796 2435', price: 3696, rent: 122 },
+  { num: '+888 0241 7593', price: 3697, rent: 122 },
+  { num: '+888 0542 7391', price: 3697, rent: 122 }
 ];
 const NUM_TONES = ['rgba(124,108,255,.075)','rgba(57,230,255,.06)','rgba(255,106,168,.055)','rgba(93,242,184,.05)','rgba(255,207,106,.05)'];
 
@@ -1587,6 +1613,9 @@ const storeView = () => {
   <section class="hero">
     <div class="hero-copy">
       <h1>Покупай<br><span>и продавай</span></h1>
+      <div class="hero-chips">
+        <span>${num(META.total)} <em>лотов</em></span>
+      </div>
     </div>
     <div class="hero-art">
       ${HERO_PICKS.map((g, i) => `<img class="g${i + 1}" src="${esc(g.image)}" alt="" loading="lazy">`).join('')}
@@ -1608,7 +1637,7 @@ const rentView = () => {
   const shown = list.slice(0, state.limit);
   return `
   <section class="num-head rent-head">
-    <h1>Подарок на время<br><span>Оплата за срок</span></h1>
+    <h1>Аренда подарков</h1>
     <div class="num-stats">
       <div><b>1–6 мес</b><span>срок аренды</span></div>
       <div><b>−10%</b><span>за 6 месяцев</span></div>
@@ -1630,13 +1659,6 @@ const eventView = () => {
   const days = Math.max(0, Math.ceil((end.getTime() - Date.now()) / 864e5));
   const events = [
     {
-      ico: I.gift,
-      title: 'Аукцион подарков',
-      text: 'Лоты стартуют с 1 GRAM. Ставки принимаются до 7 декабря.',
-      chip: 'live',
-      toast: 'Аукцион · лоты откроются 3 декабря'
-    },
-    {
       ico: I.rent,
       title: 'Кэшбэк 5% GRAM на аренду',
       text: 'Арендуй любой подарок до 14 декабря — вернём 5% на баланс.',
@@ -1646,23 +1668,23 @@ const eventView = () => {
     {
       ico: I.spark,
       title: 'Реферальная неделя ×2',
-      text: 'Приглашай друзей и получай двойную награду за первую сделку.',
+      text: 'Приглашай друзей и получай вдвое больше билетов.',
       chip: 'скоро',
       soon: true,
-      toast: 'Реферальная неделя · старт 15 декабря'
+      toast: 'Реферальная неделя · билеты начисляются за друзей'
     }
   ];
   return `
   <section class="ev-hero">
     <div class="ev-body">
       <span class="ev-badge"><i></i>live · до 31 декабря</span>
-      <h1>Новогодний<br><span>дроп подарков</span></h1>
-      <p>Каждый подарок, купленный или арендованный до 31 декабря, автоматически становится билетом в новогодний розыгрыш подарков Telegram.</p>
+      <h1>Новогодний<br><span>розыгрыш</span></h1>
+      <p>Каждый подарок, купленный или арендованный до 31 декабря, становится билетом в новогодний розыгрыш Gumroad.</p>
       <div class="ev-fund">
         <div><b>700</b><span>GRAM в призовом фонде</span></div>
         <div><b>${days}</b><span>дней до финала</span></div>
       </div>
-      <button class="ev-cta" data-toast="Билет начислен · участвуйте в розыгрыше">Участвовать ${I.arrow}</button>
+      <button class="ev-cta" data-ev-join>Участвовать ${I.arrow}</button>
     </div>
   </section>
   <div class="sec-head">
@@ -1675,11 +1697,6 @@ const eventView = () => {
         <span class="ev-main"><b>${e.title}</b><small>${e.text}</small></span>
         <span class="ev-chip ${e.soon ? 'soon' : ''}">${e.chip}</span>
       </button>`).join('')}
-  </div>
-  <p class="ev-note">Билеты начисляются автоматически за каждую покупку и аренду. Итоги розыгрыша — 1 января в канале Gumroad.</p>
-  <div class="menu">
-    <div class="m-row" data-go="store"><span class="mi">${I.store}</span>Смотреть подарки<span class="m-arrow">›</span></div>
-    <div class="m-row" data-go="inventory"><span class="mi">${I.box}</span>Мои билеты и призы<span class="m-arrow">›</span></div>
   </div>`;
 };
 
@@ -1965,6 +1982,50 @@ function sellSheet() {
     <button class="buy" data-close>Понятно</button>`);
 }
 
+function eventJoinSheet() {
+  const c = orderCounts();
+  const tickets = c.orders.length;
+
+  if (!tickets) {
+    showSheet(`
+      <div class="sheet-grab"></div>
+      <div class="sheet-head">
+        <div><h3>Билета пока нет</h3><p>Новогодний розыгрыш Gumroad</p></div>
+        <button class="close" data-close>${I.close}</button>
+      </div>
+      <div class="pay-box">
+        <span class="pb-ico">${I.shield}</span>
+        <span><b>Билет появляется автоматически после покупки или аренды подарка</b></span>
+      </div>
+      <p class="pay-note">Купи или арендуй подарок до 31 декабря — билет придёт сам, отдельно ничего делать не нужно.</p>
+      <button class="buy" data-go="store">Смотреть подарки ${I.arrow}</button>`);
+    return;
+  }
+
+  let ticket = '';
+  try { ticket = localStorage.getItem('gumroad_event_ticket') || ''; } catch (e) {}
+  if (!ticket) {
+    const suffix = Math.random().toString(36).slice(2, 6).toUpperCase().padEnd(4, '0');
+    ticket = `EV-${String(new Date().getFullYear()).slice(-2)}-${suffix}`;
+    try { localStorage.setItem('gumroad_event_ticket', ticket); } catch (e) {}
+  }
+  showSheet(`
+    <div class="sheet-grab"></div>
+    <div class="sheet-head">
+      <div><h3>Ты в розыгрыше</h3><p>Новогодний розыгрыш Gumroad</p></div>
+      <button class="close" data-close>${I.close}</button>
+    </div>
+    <div class="ev-ticket">
+      <span class="et-cap">Билет участника</span>
+      <b class="et-code">${ticket}</b>
+      <div class="et-row"><span>Билетов</span><b>${tickets}</b></div>
+      <div class="et-row"><span>Призовой фонд</span><b>700 GRAM</b></div>
+      <div class="et-row"><span>Итоги</span><b>1 января</b></div>
+    </div>
+    <p class="pay-note">Билет сохранён. Следи за итогами 1 января в канале Gumroad.</p>
+    <button class="buy" data-close>Готово ${I.arrow}</button>`);
+}
+
 /* ============ shell ============ */
 const view = document.getElementById('view');
 const tabbar = document.getElementById('tabbar');
@@ -2143,6 +2204,7 @@ document.addEventListener('click', async e => {
 
   const go = e.target.closest('[data-go]');
   if (go) {
+    closeSheet();
     state.tab = go.dataset.go;
     state.query = '';
     state.limit = 24;
@@ -2317,6 +2379,8 @@ document.addEventListener('click', async e => {
     toast('Скопировано: ' + value);
     return;
   }
+
+  if (e.target.closest('[data-ev-join]')) { eventJoinSheet(); return; }
 
   const t = e.target.closest('[data-toast]');
   if (t) { toast(t.dataset.toast); return; }

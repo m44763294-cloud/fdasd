@@ -663,7 +663,7 @@ body::after { display: none; }
 .tab.on { color: #ff90e8; }
 .tab.on::before { display: none; }
 .tab.on svg { color: #ff90e8; filter: none; transform: none; animation: none; }
-.tab.on .tab-num { -webkit-text-fill-color: #ff90e8; color: #ff90e8; filter: none; transform: none; }
+.tab.on .tab-num { -webkit-text-fill-color: #b8b8c0; color: #b8b8c0; filter: none; transform: none; }
 
 /* ------------------------------------------------------------- buy actions */
 
@@ -782,8 +782,8 @@ body::after { display: none; }
 .mi.mi-num {
   background: none;
   background-image: none;
-  -webkit-text-fill-color: #ff90e8;
-  color: #ff90e8;
+  -webkit-text-fill-color: #8a8a93;
+  color: #8a8a93;
   filter: none;
 }
 .m-tag { background: rgba(35, 160, 148, 0.16); color: #6fe0cd; }

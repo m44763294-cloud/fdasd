@@ -612,9 +612,10 @@
     "Цены в GRAM · выдача сразу после оплаты": "Prices in GRAM · delivered right after payment",
     "live · до 31 декабря": "live · until December 31",
     "Новогодний": "New Year",
+    "розыгрыш": "giveaway",
     "дроп подарков": "gift drop",
-    "Каждый подарок, купленный или арендованный до 31 декабря, автоматически становится билетом в новогодний розыгрыш подарков Telegram.":
-      "Every gift bought or rented before December 31 automatically becomes a ticket in the New Year Telegram gifts giveaway.",
+    "Каждый подарок, купленный или арендованный до 31 декабря, становится билетом в новогодний розыгрыш Gumroad.":
+      "Every gift bought or rented before December 31 becomes a ticket in the New Year Gumroad giveaway.",
     "GRAM в призовом фонде": "GRAM prize pool",
     "дней до финала": "days to the final",
     "Участвовать": "Join",
@@ -627,8 +628,8 @@
     "Арендуй любой подарок до 14 декабря — вернём 5% на баланс.":
       "Rent any gift before December 14 and get 5% back to your balance.",
     "Реферальная неделя ×2": "Referral week ×2",
-    "Приглашай друзей и получай двойную награду за первую сделку.":
-      "Invite friends and get a double reward for their first deal.",
+    "Приглашай друзей и получай вдвое больше билетов.":
+      "Invite friends and get twice as many tickets.",
     "скоро": "soon",
     "Билеты начисляются автоматически за каждую покупку и аренду. Итоги розыгрыша — 1 января в канале Gumroad.":
       "Tickets are credited automatically for every purchase and rental. Results — January 1 in the Gumroad channel.",
@@ -639,6 +640,23 @@
     "Кэшбэк 5% · начисляем после оплаты аренды": "5% cashback · credited after rent payment",
     "Реферальная неделя · старт 15 декабря": "Referral week · starts December 15",
     "Билет начислен · участвуйте в розыгрыше": "Ticket added · join the giveaway",
+    "Билета пока нет": "No ticket yet",
+    "Билет появляется автоматически после покупки или аренды подарка":
+      "A ticket appears automatically after you buy or rent a gift",
+    "Купи или арендуй подарок до 31 декабря — билет придёт сам, отдельно ничего делать не нужно.":
+      "Buy or rent a gift before December 31 — the ticket arrives on its own, nothing else to do.",
+    "Билетов": "Tickets",
+    "лотов": "lots",
+    "Ты в розыгрыше": "You're in",
+    "Новогодний розыгрыш Gumroad": "New Year Gumroad giveaway",
+    "Билет участника": "Participant ticket",
+    "Призовой фонд": "Prize pool",
+    "Итоги": "Results",
+    "1 января": "January 1",
+    "Билет сохранён. Следи за итогами 1 января в канале Gumroad.":
+      "Your ticket is saved. Follow the results on January 1 in the Gumroad channel.",
+    "Готово": "Done",
+    "билеты начисляются за друзей": "tickets are credited for friends",
     "1 месяц": "1 month",
     "3 месяца": "3 months",
     "6 месяцев": "6 months",
