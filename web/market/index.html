@@ -1270,7 +1270,7 @@ const I = {
   send: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 3 10.5l6.5 2.5L21 3Z"/><path d="m9.5 13 2.5 7 3-5.5 5.5-11.5"/></svg>'
 };
 
-const GEM_IMG = '<img class="gem-ico" src="assets/gram.svg" alt="GRAM">';
+const GEM_IMG = '<svg class="gem-ico" viewBox="0 0 24 24" role="img" aria-label="GRAM" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M15.081 5H8.915c-.82 0-1.23 0-1.602.105a2.7 2.7 0 0 0-.897.452c-.298.231-.518.55-.964 1.185l-1.956 2.81c-.294.42-.44.63-.48.852a1 1 0 0 0 .067.579c.09.21.282.386.665.74l7.282 6.71c.34.313.51.47.704.528a.93.93 0 0 0 .53 0c.197-.059.367-.215.706-.528l7.281-6.71c.384-.354.576-.53.666-.74a1 1 0 0 0 .067-.579c-.04-.221-.186-.432-.48-.852l-1.961-2.81c-.444-.636-.667-.955-.964-1.184a2.7 2.7 0 0 0-.896-.452c-.372-.105-.782-.105-1.603-.105m-1.166 2.216a.3.3 0 0 1 .113-.136a.33.33 0 0 1 .356 0a.3.3 0 0 1 .114.136l.692 1.724c.042.104.13.185.243.223l1.87.638q.091.031.148.105a.27.27 0 0 1 0 .328a.3.3 0 0 1-.148.105l-1.87.638a.4.4 0 0 0-.148.088a.4.4 0 0 0-.095.136l-.692 1.724a.3.3 0 0 1-.114.136a.33.33 0 0 1-.356 0a.3.3 0 0 1-.113-.136l-.693-1.724a.4.4 0 0 0-.095-.136a.4.4 0 0 0-.147-.088l-1.87-.638a.3.3 0 0 1-.148-.105a.27.27 0 0 1 0-.328a.3.3 0 0 1 .147-.105l1.87-.638a.4.4 0 0 0 .148-.087a.4.4 0 0 0 .095-.136z" clip-rule="evenodd"/></svg>';
 
 /* ============ data ============ */
 const FEATURED = ['Eternal Rose','Diamond Ring','Crystal Ball','Bunny Muffin','Chill Flame','Bling Binky','Astral Shard','Candy Cane',"Durov's Cap",'Heart Locket','Witch Hat'];
@@ -1646,7 +1646,7 @@ const giftCard = (g, i) => `
       <span class="gift-name">${esc(g.name)}</span>
       <span class="gift-num">#${esc(g.num)}</span>
       <span class="gift-foot">
-        <span class="price"><b>${num(g.price)}</b> <i><img class="gem-ico" src="assets/gram.svg" alt="GRAM"></i></span>
+        <span class="price"><b>${num(g.price)}</b> <i>${GEM_IMG}</i></span>
       </span>
     </span>
   </button>`;
@@ -1658,7 +1658,7 @@ const rentCard = (g, i) => `
       <span class="gift-name">${esc(g.name)}</span>
       <span class="gift-num">#${esc(g.num)} · ${state.term} мес</span>
       <span class="gift-foot">
-        <span class="price"><b>${num(termTotal(g))}</b> <i><img class="gem-ico" src="assets/gram.svg" alt="GRAM"></i></span>
+        <span class="price"><b>${num(termTotal(g))}</b> <i>${GEM_IMG}</i></span>
       </span>
     </span>
   </button>`;
@@ -1853,11 +1853,11 @@ const inventoryView = () => {
         return `<div class="order">
           <span class="order-ico">${o.type === 'number' ? I.phone : o.mode === 'rent' ? I.key : I.gift}</span>
           <span class="order-main"><b>${esc(title)}</b><small>${esc(sub)}${o.subtitle ? ' · ' + esc(o.subtitle) : ''}</small></span>
-          <span class="order-sum"><b>${num(o.amount)} <img class="gem-ico" src="assets/gram.svg" alt="GRAM"></b><small>${esc(o.status_label || o.status || '')}</small></span>
+          <span class="order-sum"><b>${num(o.amount)} ${GEM_IMG}</b><small>${esc(o.status_label || o.status || '')}</small></span>
         </div>`;
       }).join('')}
     </div>
-    <p class="note">Заказы оплачены с баланса <img class="gem-ico" src="assets/gram.svg" alt="GRAM">. Выдача — после подтверждения.</p>
+    <p class="note">Заказы оплачены с баланса ${GEM_IMG}. Выдача — после подтверждения.</p>
   ` : `
     <div class="empty" style="padding-top:26px">
       <div class="ring">${I.gift}</div>
@@ -1922,7 +1922,7 @@ function giftSheet(id) {
       <span class="gs-photo">
         <img class="gs-main" src="${esc(artOf(g))}" alt="${esc(g.name)} · ${esc(g.model)}">
       </span>
-      <span class="gs-price"><b data-price="${rentMode ? termTotal(g) : g.price}">0</b><i><img class="gem-ico" src="assets/gram.svg" alt="GRAM">${rentMode ? ' · ' + TERMS[state.term].short : ''}</i></span>
+      <span class="gs-price"><b data-price="${rentMode ? termTotal(g) : g.price}">0</b><i>${GEM_IMG}${rentMode ? ' · ' + TERMS[state.term].short : ''}</i></span>
     </div>
     <div class="attrs">
       <div class="attr"><span>Модель</span><b>${esc(g.model)}</b>${rare(r.model)}</div>
@@ -1931,19 +1931,19 @@ function giftSheet(id) {
     </div>
     <div class="sheet-rows">
       ${rentMode ? `
-        <div class="sheet-row"><span>Аренда / мес</span><b>${num(g.rent)} <img class="gem-ico" src="assets/gram.svg" alt="GRAM"></b></div>
-        <div class="sheet-row"><span>За ${TERMS[state.term].label}</span><b>${num(termTotal(g))} <img class="gem-ico" src="assets/gram.svg" alt="GRAM"></b></div>
+        <div class="sheet-row"><span>Аренда / мес</span><b>${num(g.rent)} ${GEM_IMG}</b></div>
+        <div class="sheet-row"><span>За ${TERMS[state.term].label}</span><b>${num(termTotal(g))} ${GEM_IMG}</b></div>
         <div class="sheet-row"><span>Комиссия маркета</span><b>2%</b></div>
       ` : `
-        <div class="sheet-row"><span>Цена</span><b>${num(g.price)} <img class="gem-ico" src="assets/gram.svg" alt="GRAM"></b></div>
+        <div class="sheet-row"><span>Цена</span><b>${num(g.price)} ${GEM_IMG}</b></div>
         <div class="sheet-row"><span>Комиссия маркета</span><b>2%</b></div>
         ${st.models ? `<div class="sheet-row"><span>В коллекции</span><b>${st.models} моделей · ${st.backdrops} фонов · ${st.symbols} узоров</b></div>` : ''}
       `}
     </div>
     ${rentMode
-      ? `<button class="buy" data-buy="Аренда оплачена" data-order="${orderJson({ type: 'gift', mode: 'rent', giftId: g.id, months: state.term })}">Арендовать · ${num(termTotal(g))} <img class="gem-ico" src="assets/gram.svg" alt="GRAM"> за ${TERMS[state.term].label}</button>`
-      : `<button class="buy" data-buy="Заказ оплачен" data-order="${orderJson({ type: 'gift', mode: 'buy', giftId: g.id, months: 1 })}">Купить за ${num(g.price)} <img class="gem-ico" src="assets/gram.svg" alt="GRAM"> ${I.arrow}</button>`}
-    <p class="small-note">Оплата с баланса <img class="gem-ico" src="assets/gram.svg" alt="GRAM">. Подарок выдаётся через безопасную сделку Gumroad.</p>`);
+      ? `<button class="buy" data-buy="Аренда оплачена" data-order="${orderJson({ type: 'gift', mode: 'rent', giftId: g.id, months: state.term })}">Арендовать · ${num(termTotal(g))} ${GEM_IMG} за ${TERMS[state.term].label}</button>`
+      : `<button class="buy" data-buy="Заказ оплачен" data-order="${orderJson({ type: 'gift', mode: 'buy', giftId: g.id, months: 1 })}">Купить за ${num(g.price)} ${GEM_IMG} ${I.arrow}</button>`}
+    <p class="small-note">Оплата с баланса ${GEM_IMG}. Подарок выдаётся через безопасную сделку Gumroad.</p>`);
 }
 
 function numberSheet(index) {
