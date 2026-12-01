@@ -1578,7 +1578,7 @@ const RIBBON_GIFTS = (() => {
     if (used.has(g.name)) continue;
     used.add(g.name);
     picks.push(g);
-    if (picks.length === 18) break;
+    if (picks.length === 40) break;
   }
   return picks;
 })();
@@ -1662,7 +1662,7 @@ const ribbonCard = g => `
 
 const giftRibbon = () => `
   <div class="ribbon" aria-label="Лента подарков">
-    <div class="ribbon-track">
+    <div class="ribbon-track" style="animation-duration:${Math.round(RIBBON_GIFTS.length * 2.45)}s">
       <div class="ribbon-group">${RIBBON_GIFTS.map(ribbonCard).join('')}</div>
       <div class="ribbon-group" aria-hidden="true">${RIBBON_GIFTS.map(ribbonCard).join('')}</div>
     </div>
