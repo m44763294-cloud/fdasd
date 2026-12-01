@@ -1563,8 +1563,25 @@ function filtered(kind = 'sale') {
 const sortNames = arr => [...new Set(arr.filter(Boolean))].sort((a, b) => a.localeCompare(b));
 const COLLECTIONS = sortNames(GIFTS.map(g => g.name));
 
-/* Auto-scrolling gift ribbon under the hero: a varied slice, duplicated for a seamless loop. */
-const RIBBON_GIFTS = GIFTS.slice(0, 18);
+/* Auto-scrolling gift ribbon under the hero: lots from deeper in the catalog that
+   do not appear on the first four pages of the store feed, duplicated for a loop. */
+const RIBBON_GIFTS = (() => {
+  const hidden = new Set([
+    ...FEED_POOLS.sale.slice(0, 24 * 4).map(g => g.name),
+    ...HERO_PICKS.map(g => g.name)
+  ]);
+  const pool = GIFTS.filter(g => !hidden.has(g.name));
+  const source = pool.length >= 18 ? pool : GIFTS;
+  const picks = [];
+  const used = new Set();
+  for (const g of source) {
+    if (used.has(g.name)) continue;
+    used.add(g.name);
+    picks.push(g);
+    if (picks.length === 18) break;
+  }
+  return picks;
+})();
 
 const collectionPool = () => state.collection ? GIFTS.filter(g => g.name === state.collection) : [];
 const optionsFor = field => sortNames(collectionPool().map(g => g[field]));
