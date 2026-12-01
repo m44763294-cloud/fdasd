@@ -165,7 +165,8 @@ a{color:inherit}
   scrollbar-width:none;overscroll-behavior:contain;position:relative;z-index:2;
 }
 .view::-webkit-scrollbar{width:0}
-.view.page-in{animation:pageIn .42s cubic-bezier(.22,1,.36,1)}
+.view.page-in{animation:pageIn .26s cubic-bezier(.22,1,.36,1)}
+.view.no-anim .gift,.view.no-anim .order,.view.no-anim .num-card{animation:none !important}
 
 /* hero */
 .hero{
@@ -209,6 +210,27 @@ a{color:inherit}
 }
 .hero-art .g1{width:104px;height:104px;right:14px;top:16px;--r:-9deg}
 .hero-art .g2{width:84px;height:84px;right:86px;top:104px;--r:10deg;animation-delay:-3.2s}
+/* collection rail */
+.rail-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:16px 0 9px}
+.rail-head h3{font-size:11px;font-weight:800;letter-spacing:-.01em;color:#dfe6f4}
+.rail-head button{display:flex;align-items:center;gap:3px;font-size:8px;font-weight:700;color:#8fa3c8;transition:color .2s}
+.rail-head button svg{width:9px;height:9px}
+.rail-head button:hover{color:#fff}
+.col-rail{display:flex;gap:9px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;margin:0 -16px 16px;padding:0 16px 4px;scroll-snap-type:x proximity}
+.col-rail::-webkit-scrollbar{display:none}
+.col-card{
+  flex:none;width:106px;scroll-snap-align:start;text-align:left;
+  border-radius:18px;padding:7px;display:flex;flex-direction:column;gap:5px;
+  border:1px solid var(--line);background:linear-gradient(165deg,rgba(255,255,255,.062),rgba(255,255,255,.016));
+  transition:transform .22s,border-color .22s,box-shadow .22s;
+}
+.col-card:hover{border-color:rgba(124,108,255,.4);box-shadow:0 16px 30px -20px rgba(90,80,255,.55)}
+.col-card:active{transform:scale(.965)}
+.col-thumb{position:relative;display:block;width:100%;aspect-ratio:1;border-radius:12px;overflow:hidden;background:#0a0c13}
+.col-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.col-thumb::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(5,6,11,.55))}
+.col-name{display:block;font-size:9.5px;font-weight:800;letter-spacing:-.01em;color:#eef2fb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.col-meta{display:block;font-size:7.5px;font-weight:700;color:#8fa3c8}
 /* categories */
 .cats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 18px}
 .cat{
@@ -1033,7 +1055,7 @@ button{position:relative;overflow:hidden}
 @keyframes drift{0%{transform:translate3d(0,0,0) scale(1)}100%{transform:translate3d(26px,-22px,0) scale(1.14)}}
 @keyframes float{0%,100%{transform:translateY(0) rotate(var(--r,0deg))}50%{transform:translateY(-9px) rotate(var(--r,0deg))}}
 @keyframes rise{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
-@keyframes pageIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+@keyframes pageIn{from{opacity:.8;transform:translateY(4px)}to{opacity:1;transform:none}}
 @keyframes tabIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
 @keyframes pop{0%{transform:scale(.7)}55%{transform:scale(1.25)}100%{transform:scale(1)}}
 @keyframes pulseRing{0%{transform:scale(.92);opacity:.75}100%{transform:scale(1.32);opacity:0}}
@@ -1537,6 +1559,25 @@ function filtered(kind = 'sale') {
 
 const sortNames = arr => [...new Set(arr.filter(Boolean))].sort((a, b) => a.localeCompare(b));
 const COLLECTIONS = sortNames(GIFTS.map(g => g.name));
+
+/* Quick collection cards under the hero: featured ones first, then the rest. */
+const COLLECTION_CARDS = (() => {
+  const groups = new Map();
+  for (const g of GIFTS) {
+    if (!groups.has(g.name)) groups.set(g.name, []);
+    groups.get(g.name).push(g);
+  }
+  const order = [
+    ...FEATURED.filter(n => groups.has(n)),
+    ...COLLECTIONS.filter(n => !FEATURED.includes(n))
+  ];
+  return order.slice(0, 10).map(name => {
+    const arr = groups.get(name);
+    const from = arr.reduce((m, g) => Math.min(m, g.price), Infinity);
+    return { name, count: arr.length, image: arr[0].image, from };
+  });
+})();
+
 const collectionPool = () => state.collection ? GIFTS.filter(g => g.name === state.collection) : [];
 const optionsFor = field => sortNames(collectionPool().map(g => g[field]));
 
@@ -1608,6 +1649,20 @@ const rentCard = (g, i) => `
 
 const sortBtn = () => `<button class="sort-btn" data-sort>${I.sort}${SORT_LABEL[state.sort]}</button>`;
 
+const collectionRail = () => `
+  <div class="rail-head">
+    <h3>Коллекции</h3>
+    <button data-filters>Все категории ${I.arrow}</button>
+  </div>
+  <div class="col-rail">
+    ${COLLECTION_CARDS.map(c => `
+      <button class="col-card" data-collection="${esc(c.name)}">
+        <span class="col-thumb"><img src="${esc(c.image)}" alt="" loading="lazy" decoding="async"></span>
+        <span class="col-name">${esc(c.name)}</span>
+        <span class="col-meta">от ${num(c.from)} GRAM</span>
+      </button>`).join('')}
+  </div>`;
+
 const storeView = () => {
   const list = filtered('sale');
   const shown = list.slice(0, state.limit);
@@ -1622,12 +1677,13 @@ const storeView = () => {
     <div class="hero-art">
       ${HERO_PICKS.map((g, i) => `<img class="g${i + 1}" src="${esc(g.image)}" alt="" loading="lazy">`).join('')}
     </div>
-  </section>
+  </section>`;
+  const sectionHead = `
   <div class="sec-head">
     <div><h2>Подарки</h2><p>Цены в GRAM · подарок появится в инвентаре после покупки</p></div>
     ${sortBtn()}
   </div>`;
-  const feed = !state.query && !state.collection ? hero : '';
+  const feed = !state.query && !state.collection ? `${hero}${collectionRail()}${sectionHead}` : '';
   return `
   ${feed}
   ${shown.length ? `<div class="gift-grid">${shown.map(giftCard).join('')}</div>` : `<div class="empty"><div class="ring">${I.search}</div><b>Ничего не нашлось</b><p>Попробуй другое название, модель или узор.</p></div>`}
@@ -2034,13 +2090,20 @@ const sheet = document.getElementById('sheet');
 let sheetDrag = null;
 const toastEl = document.getElementById('toast');
 
+let lastRenderedTab = null;
+
 function render(keepScroll = false) {
   const y = keepScroll ? view.scrollTop : 0;
   const screens = { store: storeView, rent: rentView, numbers: numbersView, event: eventView, inventory: inventoryView, profile: profileView };
+  const tabChanged = state.tab !== lastRenderedTab;
+  lastRenderedTab = state.tab;
   view.innerHTML = (screens[state.tab] || storeView)();
-  view.classList.remove('page-in');
-  void view.offsetWidth;
-  view.classList.add('page-in');
+  view.classList.toggle('no-anim', !tabChanged);
+  if (tabChanged) {
+    view.classList.remove('page-in');
+    void view.offsetWidth;
+    view.classList.add('page-in');
+  }
   view.scrollTop = y;
 
   const showSearch = ['store', 'rent', 'numbers'].includes(state.tab);
@@ -2190,6 +2253,19 @@ document.addEventListener('click', async e => {
     return;
   }
 
+  const collection = e.target.closest('[data-collection]');
+  if (collection) {
+    haptic('light');
+    state.collection = collection.dataset.collection;
+    state.query = '';
+    state.model = '';
+    state.backdrop = '';
+    state.symbol = '';
+    state.limit = 24;
+    render();
+    return;
+  }
+
   const tab = e.target.closest('[data-tab]');
   if (tab) {
     haptic('light');
@@ -2197,7 +2273,7 @@ document.addEventListener('click', async e => {
     state.query = '';
     state.limit = 24;
     render();
-    if (state.tab === 'inventory' || state.tab === 'profile') refreshMe().then(() => render());
+    if (state.tab === 'inventory' || state.tab === 'profile') refreshMe().then(() => render(true));
     return;
   }
 
@@ -2208,7 +2284,7 @@ document.addEventListener('click', async e => {
     state.query = '';
     state.limit = 24;
     render();
-    if (state.tab === 'inventory' || state.tab === 'profile') refreshMe().then(() => render());
+    if (state.tab === 'inventory' || state.tab === 'profile') refreshMe().then(() => render(true));
     return;
   }
 
