@@ -72,7 +72,7 @@ class Settings:
         self.topup_asset: str = os.getenv("TOPUP_ASSET", "TON").strip().upper() or "TON"
         self.gram_per_unit: float = 1.0
         self.market_min_topup: float = float(os.getenv("MARKET_MIN_TOPUP", "1"))
-        self.market_min_withdraw: float = float(os.getenv("MARKET_MIN_WITHDRAW", "10"))
+        self.market_min_withdraw: float = float(os.getenv("MARKET_MIN_WITHDRAW", "1"))
 
         self.admin_ids: tuple[int, ...] = tuple(
             int(x)

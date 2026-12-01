@@ -151,7 +151,7 @@ kustos/
 | `PAYMENT_WEBHOOK_SECRET` | `dev-webhook-secret` | Секрет HMAC для вебхуков OTC. |
 | `TOPUP_ASSET` | `TON` | Валюта счёта Crypto Pay для пополнения маркета (1 TON = 1 GRAM). |
 | `MARKET_MIN_TOPUP` | `1` | Минимальное пополнение маркета, GRAM. |
-| `MARKET_MIN_WITHDRAW` | `10` | Минимальный вывод маркета, GRAM. |
+| `MARKET_MIN_WITHDRAW` | `1` | Минимальный вывод маркета, GRAM. |
 | `GRAM_RECEIVE_ADDRESS` | — | Резервный адрес для ручного пополнения GRAM. |
 | `GIFT_RECEIVE_USERNAME` | — | Служебный аккаунт для приёма подарков. |
 | `RELOAD` | `0` | `1` — автоперезапуск uvicorn при разработке. |

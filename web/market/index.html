@@ -1383,9 +1383,10 @@ const FEED_POOLS = (() => {
 const wallet = { balance: 0, pending: 0, ops: [] };
 let marketUser = tgUser;
 let marketConfig = {
-  topup_asset: 'TON', gram_per_unit: 1, min_topup: 1, min_withdraw: 10,
+  topup_asset: 'TON', gram_per_unit: 1, min_topup: 1, min_withdraw: 1,
   crypto_enabled: null
 };
+const MIN_WITHDRAW = 1;
 function updateBalanceUI() {
   document.querySelectorAll('[data-balance]').forEach(el => el.textContent = num(wallet.balance));
 }
@@ -1574,19 +1575,22 @@ function filtered(kind = 'sale') {
 const sortNames = arr => [...new Set(arr.filter(Boolean))].sort((a, b) => a.localeCompare(b));
 const COLLECTIONS = sortNames(GIFTS.map(g => g.name));
 
-/* Auto-scrolling gift ribbon under the hero: lots from deeper in the catalog that
-   do not appear on the first four pages of the store feed, duplicated for a loop. */
+/* Auto-scrolling gift ribbon under the hero: one lot per collection, never a
+   collection already visible on the first pages of the store or rent feeds,
+   and never a lot with a black or near-black backdrop. */
+const DARK_BACKDROPS = new Set(['Black', 'Onyx Black']);
 const RIBBON_GIFTS = (() => {
-  const hidden = new Set([
-    ...FEED_POOLS.sale.slice(0, 24 * 4).map(g => g.name),
+  const visible = new Set([
+    ...FEED_POOLS.sale.map(g => g.name),
+    ...FEED_POOLS.rent.slice(0, 24).map(g => g.name),
     ...HERO_PICKS.map(g => g.name)
   ]);
-  const pool = GIFTS.filter(g => !hidden.has(g.name) && !DARK_GIFTS.has(g.name));
-  const source = pool.length >= 18 ? pool : GIFTS;
   const picks = [];
   const used = new Set();
-  for (const g of source) {
-    if (used.has(g.name)) continue;
+  for (const g of GIFTS) {
+    if (used.has(g.name) || visible.has(g.name) || DARK_BACKDROPS.has(g.backdrop)) continue;
+    /* Hypno Lollipop photos stay dark even on a light-looking backdrop. */
+    if (g.name === 'Hypno Lollipop') continue;
     used.add(g.name);
     picks.push(g);
     if (picks.length === 40) break;
@@ -1943,7 +1947,7 @@ function giftSheet(id) {
     ${rentMode
       ? `<button class="buy" data-buy="Аренда оплачена" data-order="${orderJson({ type: 'gift', mode: 'rent', giftId: g.id, months: state.term })}">Арендовать · ${num(termTotal(g))} ${GEM_IMG} за ${TERMS[state.term].label}</button>`
       : `<button class="buy" data-buy="Заказ оплачен" data-order="${orderJson({ type: 'gift', mode: 'buy', giftId: g.id, months: 1 })}">Купить за ${num(g.price)} ${GEM_IMG} ${I.arrow}</button>`}
-    <p class="small-note">Оплата с баланса ${GEM_IMG}. Подарок выдаётся через безопасную сделку Gumroad.</p>`);
+    <p class="small-note">Оплата с баланса. После покупки подарок появится в инвентаре.</p>`);
 }
 
 function numberSheet(index) {
@@ -2034,12 +2038,12 @@ function withdrawSheet() {
     <div class="wallet-card">
       <span>Доступно</span>
       <b><span data-balance>${num(wallet.balance)}</span> <span class="cur">GRAM</span></b>
-      <small>Заявка обрабатывается до 24 часов</small>
+      <small>Заказ обрабатывается в течение 5 минут</small>
     </div>
-    <div class="field"><span class="lbl">Сумма вывода</span><input id="wdSum" inputmode="decimal" placeholder="от ${num(marketConfig.min_withdraw)}"></div>
+    <div class="field"><span class="lbl">Сумма вывода</span><input id="wdSum" inputmode="decimal" placeholder="от ${num(MIN_WITHDRAW)}"></div>
     <div class="field"><span class="lbl">Куда вывести</span><input id="wdAddr" placeholder="UQ… / @username"></div>
     <button class="buy" data-withdraw-submit>Вывести ${I.down}</button>
-    <p class="pay-note">Заявка сохраняется на сервере, средства резервируются. Выплата вручную, до 24 часов.</p>`);
+    <p class="pay-note">Выплата автоматически, до 5 минут</p>`);
 }
 
 function sellSheet() {
@@ -2425,7 +2429,7 @@ document.addEventListener('click', async e => {
     const amount = Number((document.getElementById('wdSum')?.value || '').replace(',', '.'));
     const addr = (document.getElementById('wdAddr')?.value || '').trim();
     if (!amount || amount <= 0) { toast('Укажи сумму вывода'); return; }
-    if (amount < marketConfig.min_withdraw) { toast('Минимум ' + num(marketConfig.min_withdraw)); return; }
+    if (amount < MIN_WITHDRAW) { toast('Минимум ' + num(MIN_WITHDRAW)); return; }
     if (amount > wallet.balance) { toast('Недостаточно средств на балансе'); return; }
     if (!addr) { toast('Укажи адрес кошелька'); return; }
     const label = wdSubmit.innerHTML;
