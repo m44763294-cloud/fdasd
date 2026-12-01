@@ -210,27 +210,30 @@ a{color:inherit}
 }
 .hero-art .g1{width:104px;height:104px;right:14px;top:16px;--r:-9deg}
 .hero-art .g2{width:84px;height:84px;right:86px;top:104px;--r:10deg;animation-delay:-3.2s}
-/* collection rail */
-.rail-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:16px 0 9px}
-.rail-head h3{font-size:11px;font-weight:800;letter-spacing:-.01em;color:#dfe6f4}
-.rail-head button{display:flex;align-items:center;gap:3px;font-size:8px;font-weight:700;color:#8fa3c8;transition:color .2s}
-.rail-head button svg{width:9px;height:9px}
-.rail-head button:hover{color:#fff}
-.col-rail{display:flex;gap:9px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;margin:0 -16px 16px;padding:0 16px 4px;scroll-snap-type:x proximity}
-.col-rail::-webkit-scrollbar{display:none}
-.col-card{
-  flex:none;width:106px;scroll-snap-align:start;text-align:left;
-  border-radius:18px;padding:7px;display:flex;flex-direction:column;gap:5px;
-  border:1px solid var(--line);background:linear-gradient(165deg,rgba(255,255,255,.062),rgba(255,255,255,.016));
-  transition:transform .22s,border-color .22s,box-shadow .22s;
+/* gift ribbon: auto-scrolling feed under the hero */
+.ribbon{
+  position:relative;overflow:hidden;margin:12px -16px 2px;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);
 }
-.col-card:hover{border-color:rgba(124,108,255,.4);box-shadow:0 16px 30px -20px rgba(90,80,255,.55)}
-.col-card:active{transform:scale(.965)}
-.col-thumb{position:relative;display:block;width:100%;aspect-ratio:1;border-radius:12px;overflow:hidden;background:#0a0c13}
-.col-thumb img{width:100%;height:100%;object-fit:cover;display:block}
-.col-thumb::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(5,6,11,.55))}
-.col-name{display:block;font-size:9.5px;font-weight:800;letter-spacing:-.01em;color:#eef2fb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.col-meta{display:block;font-size:7.5px;font-weight:700;color:#8fa3c8}
+.ribbon-track{display:flex;width:max-content;padding:4px 0 6px;animation:ribbonMove 44s linear infinite}
+@media (hover:hover){.ribbon:hover .ribbon-track{animation-play-state:paused}}
+.ribbon-group{display:flex;gap:9px;padding-right:9px;flex:none}
+.ribbon-item{
+  position:relative;flex:none;width:94px;height:94px;border-radius:18px;overflow:hidden;
+  border:1px solid rgba(255,255,255,.09);background:#0a0c13;
+  transition:border-color .22s;
+}
+.ribbon-item:hover{border-color:rgba(124,108,255,.42)}
+.ribbon-item img{width:100%;height:100%;object-fit:cover;display:block}
+.ribbon-item::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,transparent 50%,rgba(4,5,10,.82))}
+.ribbon-price{
+  position:absolute;left:7px;right:7px;bottom:6px;z-index:2;
+  display:flex;align-items:baseline;gap:2px;
+  font:700 9px var(--mono);letter-spacing:-.03em;color:#fff;
+}
+.ribbon-price i{font-style:normal;font:700 5.8px var(--font);letter-spacing:.09em;color:#9fb0cf}
+@keyframes ribbonMove{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 /* categories */
 .cats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 18px}
 .cat{
@@ -1560,23 +1563,8 @@ function filtered(kind = 'sale') {
 const sortNames = arr => [...new Set(arr.filter(Boolean))].sort((a, b) => a.localeCompare(b));
 const COLLECTIONS = sortNames(GIFTS.map(g => g.name));
 
-/* Quick collection cards under the hero: featured ones first, then the rest. */
-const COLLECTION_CARDS = (() => {
-  const groups = new Map();
-  for (const g of GIFTS) {
-    if (!groups.has(g.name)) groups.set(g.name, []);
-    groups.get(g.name).push(g);
-  }
-  const order = [
-    ...FEATURED.filter(n => groups.has(n)),
-    ...COLLECTIONS.filter(n => !FEATURED.includes(n))
-  ];
-  return order.slice(0, 10).map(name => {
-    const arr = groups.get(name);
-    const from = arr.reduce((m, g) => Math.min(m, g.price), Infinity);
-    return { name, count: arr.length, image: arr[0].image, from };
-  });
-})();
+/* Auto-scrolling gift ribbon under the hero: a varied slice, duplicated for a seamless loop. */
+const RIBBON_GIFTS = GIFTS.slice(0, 18);
 
 const collectionPool = () => state.collection ? GIFTS.filter(g => g.name === state.collection) : [];
 const optionsFor = field => sortNames(collectionPool().map(g => g[field]));
@@ -1649,18 +1637,18 @@ const rentCard = (g, i) => `
 
 const sortBtn = () => `<button class="sort-btn" data-sort>${I.sort}${SORT_LABEL[state.sort]}</button>`;
 
-const collectionRail = () => `
-  <div class="rail-head">
-    <h3>Коллекции</h3>
-    <button data-filters>Все категории ${I.arrow}</button>
-  </div>
-  <div class="col-rail">
-    ${COLLECTION_CARDS.map(c => `
-      <button class="col-card" data-collection="${esc(c.name)}">
-        <span class="col-thumb"><img src="${esc(c.image)}" alt="" loading="lazy" decoding="async"></span>
-        <span class="col-name">${esc(c.name)}</span>
-        <span class="col-meta">от ${num(c.from)} GRAM</span>
-      </button>`).join('')}
+const ribbonCard = g => `
+  <button class="ribbon-item" data-gift="${g.id}" aria-label="${esc(g.name)} · ${num(g.price)} GRAM">
+    <img src="${esc(g.image)}" alt="" loading="lazy" decoding="async">
+    <span class="ribbon-price"><b>${num(g.price)}</b><i>GRAM</i></span>
+  </button>`;
+
+const giftRibbon = () => `
+  <div class="ribbon" aria-label="Лента подарков">
+    <div class="ribbon-track">
+      <div class="ribbon-group">${RIBBON_GIFTS.map(ribbonCard).join('')}</div>
+      <div class="ribbon-group" aria-hidden="true">${RIBBON_GIFTS.map(ribbonCard).join('')}</div>
+    </div>
   </div>`;
 
 const storeView = () => {
@@ -1683,7 +1671,7 @@ const storeView = () => {
     <div><h2>Подарки</h2><p>Цены в GRAM · подарок появится в инвентаре после покупки</p></div>
     ${sortBtn()}
   </div>`;
-  const feed = !state.query && !state.collection ? `${hero}${collectionRail()}${sectionHead}` : '';
+  const feed = !state.query && !state.collection ? `${hero}${giftRibbon()}${sectionHead}` : '';
   return `
   ${feed}
   ${shown.length ? `<div class="gift-grid">${shown.map(giftCard).join('')}</div>` : `<div class="empty"><div class="ring">${I.search}</div><b>Ничего не нашлось</b><p>Попробуй другое название, модель или узор.</p></div>`}
@@ -2250,20 +2238,6 @@ document.addEventListener('click', async e => {
     state.symbol = '';
     state.limit = 24;
     render(true);
-    return;
-  }
-
-  const collection = e.target.closest('[data-collection]');
-  if (collection) {
-    haptic('light');
-    state.collection = collection.dataset.collection;
-    state.query = '';
-    state.model = '';
-    state.backdrop = '';
-    state.symbol = '';
-    state.limit = 24;
-    chipsOpen = true;
-    render();
     return;
   }
 
